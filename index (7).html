@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كويز الشمس وطبقاتها - 26 سؤال</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+       .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+       .progress {
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+       .progress-bar {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+       .question {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid #e0e0e0;
+        }
+       .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+       .option {
+            background: white;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+       .option:hover {
+            border-color: #667eea;
+            transform: translateX(-5px);
+        }
+       .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+       .option.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+       .option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+       .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        button {
+            font-family: 'Cairo', sans-serif;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+       .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+       .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+       .reset-btn {
+            background: #6c757d;
+            color: white;
+        }
+       .result {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+       .result h2 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+       .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>☀️ كويز الشمس وطبقاتها - 26 سؤال</h1>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div id="quiz"></div>
+        <div class="buttons">
+            <button class="submit-btn" onclick="submitQuiz()">تحقق من النتيجة</button>
+            <button class="reset-btn" onclick="resetQuiz()">إعادة المحاولة</button>
+        </div>
+        <div class="result" id="result"></div>
+        <div class="footer">بالتوفيق في الاختبار 💯</div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "المنطقة الداكنة الأبرد من المناطق المحيطة بها تظهر على سطح:", options: ["القمر", "الشمس", "الأرض", "المريخ"], correct: 1 },
+            { q: "أشد طبقات الشمس حرارة بدرجة 15×10⁶ °C هي:", options: ["الفوتوسفير", "الكورونا", "الكروموسفير", "اللب"], correct: 3 },
+            { q: "فيها تحصل تفاعلات الاندماج النووي:", options: ["الكروموسفير", "اللب", "الكورونا", "الفوتوسفير"], correct: 1 },
+            { q: "أشد طبقات الشمس الخارجية حرارة هي:", options: ["الكروموسفير", "الكورونا", "الفوتوسفير", "اللب"], correct: 1 },
+            { q: "درجة تتكون من بروتون ونيوترون واحد تسمى:", options: ["الديوتيريوم", "الهيليوم", "الهيدروجين", "الليثيوم"], correct: 0 },
+            { q: "أقل طبقة من طبقات الشمس حرارة وهي الطبقة التي نراها:", options: ["الكورونا", "الفوتوسفير", "الكروموسفير", "اللب"], correct: 1 },
+            { q: "دورة مدتها 11 عاماً وفيها تتبدل الأقطاب الشمالية والجنوبية:", options: ["دورة الأرض", "دورة البقع الشمسية", "دورة القمر", "دورة الكواكب"], correct: 1 },
+            { q: "تفاعل النشاط الشمسي مع المجال المغناطيسي للأرض يسبب:", options: ["الزلازل", "الشفق القطبي Aurora", "البراكين", "الأعاصير"], correct: 1 },
+            { q: "الشفق القطبي Aurora يظهر عند:", options: ["خط الاستواء", "القطبين الشمالي والجنوبي", "المدار", "الصحاري"], correct: 1 },
+            { q: "الأقمار الصناعية Satellites تتأثر بـ:", options: ["القمر", "النشاط الشمسي", "النجوم", "الكواكب"], correct: 1 },
+            { q: "الاتصالات Communications تتأثر بسبب:", options: ["المطر", "التوهجات الشمسية Solar Flares", "الرياح", "الثلج"], correct: 1 },
+            { q: "Solar Flares التوهجات الشمسية هي:", options: ["انفجارات على سطح الشمس", "بقع باردة", "رياح شمسية", "كسوف"], correct: 0 },
+            { q: "Solar Prominences الشواظ الشمسية هي:", options: ["بقع شمسية", "سحب غازية ضخمة مقوسة على سطح الشمس", "نيازك", "كواكب"], correct: 1 },
+            { q: "Coronal Mass Emission الكتل الإكليلية المقذوفة هي:", options: ["أمطار", "انفجارات ضخمة من البلازما والمجال المغناطيسي من الكورونا", "غيوم", "شهب"], correct: 1 },
+            { q: "The Sun's Outer Layers الطبقات الخارجية للشمس تشمل:", options: ["اللب فقط", "الفوتوسفير، الكروموسفير، الكورونا", "اللب والإشعاع", "اللب والحمل"], correct: 1 },
+            { q: "Photosphere الفوتوسفير هي:", options: ["الطبقة الخارجية", "الطبقة المرئية من الشمس", "أبرد طبقة", "لب الشمس"], correct: 1 },
+            { q: "حرارة الفوتوسفير حوالي:", options: ["15 مليون °C", "5500 °C", "مليون °C", "100 °C"], correct: 1 },
+            { q: "Chromosphere الكروموسفير هي:", options: ["الطبقة المرئية", "الطبقة فوق الفوتوسفير", "لب الشمس", "بقع شمسية"], correct: 1 },
+            { q: "حرارة الكروموسفير تتراوح بين:", options: ["4000°C إلى 5500°C", "6000°C إلى 20,000°C", "مليون درجة", "15 مليون درجة"], correct: 1 },
+            { q: "Corona الكورونا هي:", options: ["الطبقة الداخلية", "الهالة الخارجية للشمس", "بقع شمسية", "كوكب"], correct: 1 },
+            { q: "حرارة الكورونا تصل إلى:", options: ["5500°C", "مليون إلى 2 مليون درجة مئوية", "15,000°C", "4000°C"], correct: 1 },
+            { q: "The Sun's Inner Layers الطبقات الداخلية للشمس تشمل:", options: ["الكورونا", "اللب، المنطقة الإشعاعية، منطقة الحمل", "الفوتوسفير", "البقع الشمسية"], correct: 1 },
+            { q: "The Core اللب هو:", options: ["الطبقة الخارجية", "مركز الشمس حيث يحدث الاندماج النووي", "البقع الشمسية", "الكورونا"], correct: 1 },
+            { q: "حرارة اللب تبلغ حوالي:", options: ["5500°C", "15 مليون درجة مئوية", "مليون درجة", "20,000°C"], correct: 1 },
+            { q: "Solar Differential Rotation الدوران التفاضلي للشمس يعني:", options: ["الشمس لا تدور", "الشمس تدور بسرعات مختلفة: 27 يوم عند خط الاستواء و32 يوم عند القطبين", "كل الشمس تدور بنفس السرعة", "الشمس ثابتة"], correct: 1 },
+            { q: "Magnetic field loops حلقات المجال المغناطيسي تسبب:", options: ["المطر", "البقع الشمسية والتوهجات الشمسية", "الزلازل", "الليل والنهار"], correct: 1 }
+        ];
+
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function loadQuiz() {
+            const quizDiv = document.getElementById('quiz');
+            quizDiv.innerHTML = questions.map((item, idx) => `
+                <div class="question" data-q="${idx}">
+                    <h3>${idx + 1}. ${item.q}</h3>
+                    ${item.options.map((opt, i) => `
+                        <div class="option" onclick="selectOption(${idx}, ${i})" data-idx="${i}">
+                            ${String.fromCharCode(1571 + i)}) ${opt}
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+
+        function selectOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            const qDiv = document.querySelector(`[data-q="${qIdx}"]`);
+            qDiv.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            qDiv.querySelector(`[data-idx="${optIdx}"]`).classList.add('selected');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = userAnswers.filter(a => a!== null).length;
+            document.getElementById('progressBar').style.width = (answered / questions.length * 100) + '%';
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            questions.forEach((item, idx) => {
+                const qDiv = document.querySelector(`[data-q="${idx}"]`);
+                const options = qDiv.querySelectorAll('.option');
+                options.forEach(opt => opt.classList.add('disabled'));
+
+                if (userAnswers[idx] === item.correct) {
+                    score++;
+                    options[item.correct].classList.add('correct');
+                } else {
+                    if (userAnswers[idx]!== null) {
+                        options[userAnswers[idx]].classList.add('wrong');
+                    }
+                    options[item.correct].classList.add('correct');
+                }
+            });
+
+            const percent = Math.round(score / questions.length * 100);
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('result').innerHTML = `
+                <h2>${score} / ${questions.length}</h2>
+                <p style="font-size: 24px;">نسبتك: ${percent}%</p>
+                <p style="margin-top: 10px;">${percent >= 90? 'ممتاز! 🌟' : percent >= 70? 'جيد جداً! 👏' : percent >= 50? 'جيد، شد حيلك 💪' : 'تحتاج مراجعة أكثر 📚'}</p>
+            `;
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(questions.length).fill(null);
+            document.getElementById('result').style.display = 'none';
+            loadQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>

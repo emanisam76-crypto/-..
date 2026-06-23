@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كويز شامل: الطاقة المتجددة والنفط والغاز - 23 سؤال</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    font-family: 'Cairo', sans-serif;
+  }
+  
+  .gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  .card-shadow {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  
+  .option-hover {
+    transition: all 0.3s ease;
+  }
+  
+  .option-hover:hover {
+    transform: translateX(-5px);
+    background-color: #f8fafc;
+  }
+  
+  .correct-answer {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: white !important;
+    border-color: #10b981 !important;
+    animation: correctPulse 0.5s ease;
+  }
+  
+  .wrong-answer {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: white !important;
+    border-color: #ef4444 !important;
+    animation: shake 0.5s ease;
+  }
+  
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  
+  .progress-animate {
+    transition: width 0.5s ease;
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.5s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .disabled-option {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+  <!-- Header -->
+  <div class="gradient-bg text-white py-8 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <h1 class="text-2xl md:text-4xl font-bold mb-3 leading-relaxed">كويز شامل: الطاقة المتجددة والنفط والغاز</h1>
+      <p class="text-lg md:text-xl opacity-90">23 سؤال - اختبر معلوماتك في علوم الأرض والطاقة</p>
+      <div class="mt-6 flex items-center justify-center gap-4 flex-wrap">
+        <div class="bg-white/20 backdrop-blur-sm rounded-full px-5 py-2">
+          <span class="font-semibold">الأسئلة المجابة: </span>
+          <span id="answeredCount" class="font-bold">0</span>
+          <span>/23</span>
+        </div>
+        <div class="bg-white/20 backdrop-blur-sm rounded-full px-5 py-2">
+          <span class="font-semibold">النتيجة: </span>
+          <span id="scoreDisplay" class="font-bold">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="sticky top-0 z-50 bg-white border-b border-slate-200 py-3 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+        <div id="progressBar" class="gradient-bg h-full rounded-full progress-animate" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Container -->
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <div id="quizContainer" class="space-y-6"></div>
+
+    <!-- Action Buttons -->
+    <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
+      <button id="checkScoreBtn" onclick="calculateScore()" class="w-full sm:w-auto gradient-bg text-white font-bold py-4 px-8 rounded-xl card-shadow hover:opacity-90 transition-all transform hover:scale-105 text-lg">
+        تحقق من النتيجة
+      </button>
+      <button id="resetBtn" onclick="resetQuiz()" class="w-full sm:w-auto bg-slate-600 text-white font-bold py-4 px-8 rounded-xl card-shadow hover:bg-slate-700 transition-all transform hover:scale-105 text-lg">
+        إعادة المحاولة
+      </button>
+    </div>
+
+    <!-- Result Card -->
+    <div id="resultCard" class="hidden mt-8 bg-white rounded-2xl card-shadow p-8 text-center fade-in">
+      <div id="resultIcon" class="text-6xl mb-4"></div>
+      <h2 class="text-3xl font-bold mb-4 text-slate-800">نتيجتك النهائية</h2>
+      <div class="gradient-bg text-white rounded-xl py-6 px-8 inline-block">
+        <p class="text-5xl font-bold mb-2" id="finalScore">0/23</p>
+        <p class="text-2xl font-semibold" id="finalPercentage">0%</p>
+      </div>
+      <p id="resultMessage" class="mt-6 text-xl text-slate-600 font-semibold"></p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-800 text-white py-6 mt-12">
+    <div class="max-w-4xl mx-auto text-center px-4">
+      <p class="text-lg font-semibold">بالتوفيق في الاختبار 💯</p>
+    </div>
+  </footer>
+
+<script>
+const questions = [
+  {
+    q: "الطاقة الحرارية الأرضية Geothermal Energy هي:",
+    options: ["طاقة مستمدة من حركة الرياح", "طاقة مستمدة من باطن الأرض بسبب الحرارة الداخلية", "طاقة مستمدة من الشمس مباشرة", "طاقة مستمدة من أمواج البحر"],
+    correct: 1
+  },
+  {
+    q: "طاقة الرياح Wind Energy تعتمد على:",
+    options: ["الحرارة الداخلية للأرض", "حركة المياه الجارية", "الطاقة الناتجة من حركة الرياح", "انشطار ذرات اليورانيوم"],
+    correct: 2
+  },
+  {
+    q: "الطاقة الشمسية تصل إلى سطح الأرض على شكل:",
+    options: ["صخور منصهرة", "حزمة من الأشعة بأطوال موجية مختلفة", "مياه جوفية ساخنة", "غاز طبيعي"],
+    correct: 1
+  },
+  {
+    q: "من أمثلة مصادر الطاقة المتجددة:",
+    options: ["الفحم الحجري", "النفط", "الطاقة الشمسية وطاقة الرياح", "الغاز الطبيعي"],
+    correct: 2
+  },
+  {
+    q: "الطاقة المتجددة هي الطاقة المستمدة من:",
+    options: ["الموارد الطبيعية التي لا تنفد ولا تنضب", "الوقود الأحفوري فقط", "المعادن المشعة فقط", "الصخور النارية"],
+    correct: 0
+  },
+  {
+    q: "طاقة الكتلة الحيوية Biological Energy تستمد من:",
+    options: ["حركة المياه", "الكائنات الحية والمواد العضوية", "باطن الأرض", "انشطار النواة"],
+    correct: 1
+  },
+  {
+    q: "طاقة أمواج البحر Wave Energy تتم عن طريق:",
+    options: ["حرق النفط في البحر", "استغلال حركة المياه لتوليد قوة في توليد الكهرباء أو تحلية المياه", "دفن النفايات النووية في البحر", "استخدام طاقة الشمس فقط"],
+    correct: 1
+  },
+  {
+    q: "الطاقة الكهرومائية Hydroelectricity هي:",
+    options: ["طاقة الرياح", "طاقة المياه الجارية أو الساقطة", "طاقة حيوية", "طاقة نووية"],
+    correct: 1
+  },
+  {
+    q: "من أهم استخدامات النفط والغاز:",
+    options: ["توليد الكهرباء فقط", "صناعة البلاستيك والأدوية والأسمدة والوقود", "البناء فقط", "لا يوجد لها استخدامات"],
+    correct: 1
+  },
+  {
+    q: "طرق الاستكشاف والتنقيب عن النفط والغاز تشمل:",
+    options: ["المسح الجيولوجي والجيوفيزيائي والحفر الاستكشافي", "الصيد بالشباك", "زراعة الأشجار", "التعدين السطحي للفحم"],
+    correct: 0
+  },
+  {
+    q: "المسح الجيولوجي Geology Survey يعتمد على:",
+    options: ["دراسة الصخور السطحية والخرائط الجيولوجية", "حفر الآبار فقط", "صور الأقمار الصناعية فقط", "تحليل مياه البحر"],
+    correct: 0
+  },
+  {
+    q: "المسح الجيوفيزيائي Geophysics Survey يشمل:",
+    options: ["قياس الجاذبية والمغناطيسية والسيزمية للأرض", "جمع عينات من سطح الأرض", "زراعة النباتات", "حفر الآبار فقط"],
+    correct: 0
+  },
+  {
+    q: "الهجرة الأولية للنفط Main Oil migration هي:",
+    options: ["انتقال النفط داخل صخور المصدر", "انتقال النفط من صخور المصدر إلى صخور المكمن", "تكرير النفط في المصفاة", "احتراق النفط"],
+    correct: 1
+  },
+  {
+    q: "الهجرة الثانوية للنفط secondary oil migration هي:",
+    options: ["تكوين النفط في صخور المصدر", "تحرك النفط داخل صخور المكمن وتجمعه", "استخراج النفط من البئر", "تحويل النفط إلى بلاستيك"],
+    correct: 1
+  },
+  {
+    q: "المصائد النفطية Petroleum Traps هي:",
+    options: ["أماكن تجمع النفط والغاز ومنعه من التسرب", "أماكن حرق النفط", "مصانع تكرير النفط", "آبار مياه عذبة"],
+    correct: 0
+  },
+  {
+    q: "المصائد الطبقية Stratigraphic Traps تتكون نتيجة:",
+    options: ["حركات تكتونية مثل الطيات والصدوع", "تغيرات جانبية ومسامية ونفاذية الصخور", "انصهار الصخور", "انفجار البراكين"],
+    correct: 1
+  },
+  {
+    q: "المصائد التركيبية Structural Traps تتكون بسبب:",
+    options: ["تغير خواص الصخور فقط", "الحركات التكتونية مثل الطيات والصدوع", "ذوبان الجليد", "الأمطار الحمضية"],
+    correct: 1
+  },
+  {
+    q: "المصائد القببية الملحية Salt domes تتكون بسبب:",
+    options: ["اندفاع الكتل الملحية إلى أعلى وصعود المحاليل الملحية الحارة", "تجمد المياه الجوفية", "انفجار البراكين", "حركة الرياح"],
+    correct: 0
+  },
+  {
+    q: "المصائد المركبة Combination trap تتكون من:",
+    options: ["عنصر تركيبي فقط", "عنصر طبقي فقط", "أكثر من نوع من المصائد مثل مصيدة مركبة من مصيدة طبقية وتركيبية", "لا يمكن أن تتكون"],
+    correct: 2
+  },
+  {
+    q: "صخور المكمن Reservoir Rock هي:",
+    options: ["صخور غير منفذة", "الصخور ذات المسامية والنفاذية التي يخزن فيها النفط والغاز", "صخور ملحية فقط", "صخور نارية صماء"],
+    correct: 1
+  },
+  {
+    q: "صخور الغطاء Seal or Cap Rocks هي:",
+    options: ["صخور مسامية ونفاذة يخزن فيها النفط", "صخور غير منفذة تمنع هروب النفط والغاز إلى أعلى", "صخور بركانية", "صخور تحتوي على الفحم"],
+    correct: 1
+  },
+  {
+    q: "من خصائص صخور المكمن الجيدة:",
+    options: ["مسامية ونفاذية عاليتين", "غير منفذة تماماً", "لا تحتوي على مسامات", "صلبة جداً ولا تتكسر"],
+    correct: 0
+  },
+  {
+    q: "صخور المصدر Source Rock تتميز بأنها:",
+    options: ["غنية بالمواد العضوية التي تولد النفط والغاز", "غير منفذة تماماً", "لا تحتوي على مواد عضوية", "صخور بركانية فقط"],
+    correct: 0
+  }
+];
+
+let userAnswers = new Array(questions.length).fill(null);
+let answeredQuestions = 0;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  
+  questions.forEach((question, qIndex) => {
+    const questionCard = document.createElement('div');
+    questionCard.className = 'bg-white rounded-2xl card-shadow p-5 md:p-7 fade-in';
+    questionCard.id = `question-${qIndex}`;
+    
+    const letters = ['أ', 'ب', 'ج', 'د'];
+    let optionsHTML = '';
+    
+    question.options.forEach((option, oIndex) => {
+      optionsHTML += `
+        <button 
+          onclick="selectAnswer(${qIndex}, ${oIndex})" 
+          class="option-hover w-full text-right bg-slate-50 border-2 border-slate-200 rounded-xl p-4 mb-3 flex items-start gap-3 text-base md:text-lg"
+          data-q="${qIndex}" 
+          data-o="${oIndex}">
+          <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-bold flex items-center justify-center">${letters[oIndex]}</span>
+          <span class="flex-1 text-slate-800">${option}</span>
+        </button>
+      `;
+    });
+    
+    questionCard.innerHTML = `
+      <div class="flex items-start gap-3 mb-5">
+        <div class="flex-shrink-0 w-10 h-10 rounded-xl gradient-bg text-white font-bold flex items-center justify-center text-lg">
+          ${qIndex + 1}
+        </div>
+        <h3 class="flex-1 text-lg md:text-xl font-bold text-slate-800 leading-relaxed">${question.q}</h3>
+      </div>
+      <div class="options-container">
+        ${optionsHTML}
+      </div>
+      <div id="feedback-${qIndex}" class="hidden mt-4 p-4 rounded-xl text-base md:text-lg font-semibold"></div>
+    `;
+    
+    container.appendChild(questionCard);
+  });
+}
+
+function selectAnswer(qIndex, oIndex) {
+  const isFirstAnswer = userAnswers[qIndex] === null;
+  userAnswers[qIndex] = oIndex;
+  
+  if (isFirstAnswer) {
+    answeredQuestions++;
+    updateProgress();
+  }
+  
+  const question = questions[qIndex];
+  const options = document.querySelectorAll(`[data-q="${qIndex}"]`);
+  const feedback = document.getElementById(`feedback-${qIndex}`);
+  
+  options.forEach((opt, idx) => {
+    opt.classList.add('disabled-option');
+    opt.classList.remove('correct-answer', 'wrong-answer');
+    opt.querySelector('span:first-child').className = 'flex-shrink-0 w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-bold flex items-center justify-center';
+    
+    if (idx === question.correct) {
+      opt.classList.add('correct-answer');
+      opt.querySelector('span:first-child').className = 'flex-shrink-0 w-8 h-8 rounded-lg bg-white/30 text-white font-bold flex items-center justify-center';
+    } else if (idx === oIndex && idx !== question.correct) {
+      opt.classList.add('wrong-answer');
+      opt.querySelector('span:first-child').className = 'flex-shrink-0 w-8 h-8 rounded-lg bg-white/30 text-white font-bold flex items-center justify-center';
+    }
+  });
+  
+  if (oIndex === question.correct) {
+    feedback.className = 'mt-4 p-4 rounded-xl text-base md:text-lg font-semibold bg-green-50 text-green-700 border-2 border-green-200';
+    feedback.innerHTML = '✓ إجابة صحيحة! أحسنت';
+  } else {
+    feedback.className = 'mt-4 p-4 rounded-xl text-base md:text-lg font-semibold bg-red-50 text-red-700 border-2 border-red-200';
+    feedback.innerHTML = `✗ إجابة خاطئة. الإجابة الصحيحة هي: ${question.options[question.correct]}`;
+  }
+  
+  feedback.classList.remove('hidden');
+  updateScoreDisplay();
+}
+
+function updateProgress() {
+  const progress = (answeredQuestions / questions.length) * 100;
+  document.getElementById('progressBar').style.width = `${progress}%`;
+  document.getElementById('answeredCount').textContent = answeredQuestions;
+}
+
+function updateScoreDisplay() {
+  let correctCount = 0;
+  userAnswers.forEach((answer, idx) => {
+    if (answer === questions[idx].correct) correctCount++;
+  });
+  document.getElementById('scoreDisplay').textContent = correctCount;
+}
+
+function calculateScore() {
+  if (answeredQuestions === 0) {
+    alert('يرجى الإجابة على سؤال واحد على الأقل');
+    return;
+  }
+  
+  let correctCount = 0;
+  userAnswers.forEach((answer, idx) => {
+    if (answer === questions[idx].correct) correctCount++;
+  });
+  
+  const percentage = Math.round((correctCount / questions.length) * 100);
+  const resultCard = document.getElementById('resultCard');
+  const resultIcon = document.getElementById('resultIcon');
+  const resultMessage = document.getElementById('resultMessage');
+  
+  document.getElementById('finalScore').textContent = `${correctCount}/23`;
+  document.getElementById('finalPercentage').textContent = `${percentage}%`;
+  
+  if (percentage >= 90) {
+    resultIcon.textContent = '🏆';
+    resultMessage.textContent = 'ممتاز! أداء رائع جداً';
+    resultMessage.className = 'mt-6 text-xl text-green-600 font-bold';
+  } else if (percentage >= 75) {
+    resultIcon.textContent = '🎉';
+    resultMessage.textContent = 'جيد جداً! واصل التقدم';
+    resultMessage.className = 'mt-6 text-xl text-blue-600 font-bold';
+  } else if (percentage >= 60) {
+    resultIcon.textContent = '👍';
+    resultMessage.textContent = 'جيد، يمكنك التحسن أكثر';
+    resultMessage.className = 'mt-6 text-xl text-orange-600 font-bold';
+  } else {
+    resultIcon.textContent = '📚';
+    resultMessage.textContent = 'يحتاج للمزيد من المراجعة';
+    resultMessage.className = 'mt-6 text-xl text-red-600 font-bold';
+  }
+  
+  resultCard.classList.remove('hidden');
+  resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() {
+  userAnswers = new Array(questions.length).fill(null);
+  answeredQuestions = 0;
+  document.getElementById('resultCard').classList.add('hidden');
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('answeredCount').textContent = '0';
+  document.getElementById('scoreDisplay').textContent = '0';
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initialize
+renderQuiz();
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

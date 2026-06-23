@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كويز تفاعلي: الطاقة والجيولوجيا</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+        }
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:not(:disabled):hover {
+            transform: translateX(-4px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .option-btn.correct {
+            background: #10b981 !important;
+            color: white !important;
+            border-color: #10b981 !important;
+            animation: correctPulse 0.5s ease;
+        }
+        .option-btn.wrong {
+            background: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+            animation: wrongShake 0.5s ease;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+        }
+        .score-circle {
+            background: conic-gradient(#10b981 0deg, #10b981 var(--degree), #e5e7eb var(--degree));
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        @media (max-width: 390px) {
+            .header-title {
+                font-size: 1.5rem;
+            }
+            .option-btn {
+                font-size: 0.875rem;
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 py-4 px-3 sm:py-8 sm:px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="glass-effect rounded-2xl p-6 sm:p-8 mb-6 text-center shadow-2xl">
+            <h1 class="header-title text-3xl sm:text-4xl md:text-5xl font-extrabold text-white mb-2">
+                🔥⚡ كويز تفاعلي: الطاقة والجيولوجيا
+            </h1>
+            <p class="text-slate-200 text-sm sm:text-base">اختبر معلوماتك في الطاقة النووية والجيولوجيا والموارد الطبيعية</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="quiz-container rounded-2xl p-4 sm:p-6 mb-6 shadow-xl">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-sm sm:text-base font-semibold text-slate-700">التقدم</span>
+                <span id="progress-text" class="text-sm sm:text-base font-bold text-blue-600">0 / 20</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="progress-bar-fill h-full rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="space-y-4 sm:space-y-6"></div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="quiz-container rounded-2xl p-6 sm:p-8 mt-6 shadow-xl hidden">
+            <h2 class="text-2xl sm:text-3xl font-bold text-center mb-6">نتيجتك النهائية</h2>
+            <div class="flex flex-col items-center">
+                <div class="relative w-40 h-40 sm:w-48 sm:h-48 mb-6">
+                    <div id="score-circle" class="score-circle rounded-full w-full h-full flex items-center justify-center shadow-lg">
+                        <div class="bg-white rounded-full w-32 h-32 sm:w-40 sm:h-40 flex flex-col items-center justify-center">
+                            <span id="score-percentage" class="text-3xl sm:text-4xl font-extrabold text-slate-800">0%</span>
+                            <span id="score-text" class="text-sm sm:text-base text-slate-600 mt-1">0 / 20</span>
+                        </div>
+                    </div>
+                </div>
+                <p id="score-message" class="text-lg sm:text-xl font-semibold text-center mb-6"></p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="quiz-container rounded-2xl p-4 sm:p-6 mt-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <button id="check-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+                    تحقق من إجاباتي
+                </button>
+                <button id="reset-btn" class="flex-1 bg-slate-600 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl">
+                    إعادة المحاولة
+                </button>
+            </div>
+        </div>
+
+        <!-- Study Tips Table -->
+        <div class="quiz-container rounded-2xl p-6 sm:p-8 mt-6 shadow-xl">
+            <h2 class="text-2xl sm:text-3xl font-bold mb-6 text-center">📚 نصائح للمذاكرة</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm sm:text-base">
+                    <thead>
+                        <tr class="bg-gradient-to-l from-blue-600 to-purple-600 text-white">
+                            <th class="py-3 px-4 text-right rounded-tr-xl">الموضوع</th>
+                            <th class="py-3 px-4 text-right rounded-tl-xl">نصيحة المذاكرة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-3 px-4 font-semibold">الطاقة النووية</td>
+                            <td class="py-3 px-4">ركز على الفرق بين الانشطار والاندماج، ومميزات وعيوب الطاقة النووية</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-3 px-4 font-semibold">اليورانيوم</td>
+                            <td class="py-3 px-4">احفظ أن مكتشفه مارتن كلابروث عام 1789م وأنه غير متجدد</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-3 px-4 font-semibold">الطاقة الكهرومائية</td>
+                            <td class="py-3 px-4">اربطها بحركة المياه الجارية والساقطة - Hydroelectricity</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-3 px-4 font-semibold">طاقة الهيدروجين</td>
+                            <td class="py-3 px-4">تذكر أنها من مصادر الطاقة النظيفة الواعدة للمستقبل</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-3 px-4 font-semibold">خصائص النفط</td>
+                            <td class="py-3 px-4">النفط يطفو بسبب كثافته المنخفضة مقارنة بالماء</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-3 px-4 font-semibold">الخليج العربي</td>
+                            <td class="py-3 px-4">ضحالته وموقعه المداري سبب ارتفاع حرارته صيفاً</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors rounded-br-xl rounded-bl-xl">
+                            <td class="py-3 px-4 font-semibold">العيون الحارة</td>
+                            <td class="py-3 px-4">تتكون من تسرب الأمطار وتسخينها بحرارة باطن الأرض</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-6 text-white text-sm">
+            <p>صُمم بكل حب للطلاب 💙 | نتمنى لك التوفيق والنجاح</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "من فوائد الطاقة الذرية أنها:",
+                options: [
+                    "عالية التكاليف وتنتج انبعاثات كربونية كثيرة",
+                    "منخفضة التكاليف وطاقة موثوقة لا تسبب تغير المناخ",
+                    "طاقة متجددة وتتجدد خلال حياة الإنسان",
+                    "ذات كثافة منخفضة جداً"
+                ],
+                correct: 1
+            },
+            {
+                q: "الطاقة المنبعثة من الانشطار النووي أكبر من طاقة حرق الوقود الأحفوري بـ:",
+                options: ["100 مرة", "1000 مرة", "100 ألف مرة", "عشرة ملايين مرة"],
+                correct: 3
+            },
+            {
+                q: "من أضرار الطاقة النووية:",
+                options: [
+                    "انخفاض التكاليف",
+                    "الأثر البيئي من التعدين وتصريف المياه ومشكلة النفايات المشعة",
+                    "أنها طاقة متجددة",
+                    "لا يوجد لها أي مخاطر"
+                ],
+                correct: 1
+            },
+            {
+                q: "الطاقة النووية تعتبر طاقة:",
+                options: [
+                    "متجددة لأن اليورانيوم لا ينفد",
+                    "غير متجددة لأن اليورانيوم محدود ولا يتجدد خلال حياة الإنسان",
+                    "متجددة لأنها تعتمد على الماء",
+                    "غير موثوقة"
+                ],
+                correct: 1
+            },
+            {
+                q: "المصدر الأساسي للحرارة في محطات الطاقة النووية هو:",
+                options: [
+                    "حرق الفحم",
+                    "حرق الغاز الطبيعي",
+                    "انقسام الذرات أو الانشطار النووي",
+                    "طاقة الرياح"
+                ],
+                correct: 2
+            },
+            {
+                q: "الانشطار النووي Nuclear fissions هو:",
+                options: [
+                    "اندماج نواتين مع بعض",
+                    "انقسام نواة الذرة إلى نواتين أو أكثر ويصاحب ذلك انبعاث للطاقة",
+                    "تحويل اليورانيوم إلى بلاستيك",
+                    "تبخر الماء بالحرارة"
+                ],
+                correct: 1
+            },
+            {
+                q: "معظم محطات الطاقة النووية تستخدم ذرات:",
+                options: ["الحديد", "الكربون", "اليورانيوم", "الهيدروجين"],
+                correct: 2
+            },
+            {
+                q: "العالم الألماني الذي اكتشف اليورانيوم عام 1789 م هو:",
+                options: ["أينشتاين", "مارتن كلابروث", "نيوتن", "مدام كوري"],
+                correct: 1
+            },
+            {
+                q: "الطاقة النووية هي:",
+                options: [
+                    "الطاقة الكامنة في نواة الذرة",
+                    "الطاقة الناتجة عن حرق الخشب",
+                    "طاقة أمواج البحر",
+                    "الطاقة الشمسية"
+                ],
+                correct: 0
+            },
+            {
+                q: "طاقة أمواج البحر Wave Energy تتم عن طريق:",
+                options: [
+                    "حرق النفط في البحر",
+                    "استغلال حركة المياه لتوليد قوة في توليد الكهرباء أو تحلية المياه",
+                    "دفن النفايات النووية في البحر",
+                    "استخدام طاقة الشمس فقط"
+                ],
+                correct: 1
+            },
+            {
+                q: "طاقة المياه الجارية أو الساقطة تسمى:",
+                options: [
+                    "طاقة الرياح",
+                    "الطاقة الحيوية",
+                    "الطاقة الكهرومائية Hydroelectricity",
+                    "طاقة الهيدروجين"
+                ],
+                correct: 2
+            },
+            {
+                q: "الطاقة الحيوية Biological Energy هي:",
+                options: [
+                    "طاقة نووية",
+                    "طاقة طبيعية تستمد من باطن الأرض",
+                    "طاقة تستمد من الكائنات الحية والمواد العضوية",
+                    "طاقة أمواج البحر"
+                ],
+                correct: 2
+            },
+            {
+                q: "تصل نسبة الغاز المسال المستخدم في المنازل إلى:",
+                options: ["20%", "50%", "70%", "90%"],
+                correct: 3
+            },
+            {
+                q: "طاقة الهيدروجين Hydrogen Energy تعتبر من:",
+                options: [
+                    "الوقود الأحفوري",
+                    "الطاقة النووية",
+                    "مصادر الطاقة النظيفة الواعدة",
+                    "الطاقة غير المتجددة"
+                ],
+                correct: 2
+            },
+            {
+                q: "سبب عدم السماح للسفن بالاقتراب كثيراً من شواطئ خليج المكسيك هو:",
+                options: [
+                    "أن الخليج ضحل جداً",
+                    "أنه يتكون من حوض ترسيبي عميق تصل سماكته إلى أكثر من 8000 متر",
+                    "كثرة الأسماك",
+                    "لا يوجد سبب"
+                ],
+                correct: 1
+            },
+            {
+                q: "سبب ارتفاع درجة حرارة مياه الخليج العربي صيفاً هو:",
+                options: [
+                    "قربه من القطب الشمالي",
+                    "ضحالته وموقعه في منطقة مدارية وإحاطة اليابسة به",
+                    "التيارات الباردة",
+                    "عمقه الكبير جداً"
+                ],
+                correct: 1
+            },
+            {
+                q: "طريقة تكون مياه العيون الحارة الطبيعية:",
+                options: [
+                    "تسخينها بالكهرباء",
+                    "تسرب مياه الأمطار لعمق الأرض وتسخن بسبب حرارة باطن الأرض ثم تصعد للسطح",
+                    "حرق الفحم تحتها",
+                    "تبخر مياه البحر"
+                ],
+                correct: 1
+            },
+            {
+                q: "أصغر الأقاليم في الدرع العربي مساحة هو إقليم:",
+                options: ["عسير", "الحجاز", "الرس (البدع)", "مدين"],
+                correct: 2
+            },
+            {
+                q: "الخاصية التي تجعل النفط يطفو فوق الماء تسمى:",
+                options: [
+                    "خاصية النشاط الضوئي للنفط",
+                    "الكثافة المنخفضة للنفط مقارنة بالماء",
+                    "اللزوجة العالية",
+                    "اللون الأسود"
+                ],
+                correct: 1
+            },
+            {
+                q: "البئر التي يصل عمق الحفر فيها إلى 15 كيلومتر تسمى:",
+                options: [
+                    "بئر سطحية",
+                    "بئر ارتوازية",
+                    "بئر استكشافية عميقة",
+                    "بئر نفط عادية"
+                ],
+                correct: 2
+            }
+        ];
+
+        const arabicLetters = ['أ', 'ب', 'ج', 'د'];
+        let userAnswers = new Array(questions.length).fill(null);
+        let answered = new Array(questions.length).fill(false);
+
+        const quizContainer = document.getElementById('quiz-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const checkBtn = document.getElementById('check-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultsSection = document.getElementById('results-section');
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            questions.forEach((question, qIndex) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'quiz-container rounded-2xl p-4 sm:p-6 shadow-lg';
+                questionDiv.setAttribute('role', 'region');
+                questionDiv.setAttribute('aria-label', `السؤال ${qIndex + 1}`);
+
+                let optionsHTML = '';
+                question.options.forEach((option, oIndex) => {
+                    optionsHTML += `
+                        <button 
+                            class="option-btn w-full text-right p-3 sm:p-4 mb-2 sm:mb-3 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            data-q="${qIndex}" 
+                            data-o="${oIndex}"
+                            aria-label="الخيار ${arabicLetters[oIndex]}: ${option}">
+                            <span class="font-bold text-blue-600 ml-2">${arabicLetters[oIndex]})</span>
+                            <span>${option}</span>
+                        </button>
+                    `;
+                });
+
+                questionDiv.innerHTML = `
+                    <div class="mb-4">
+                        <div class="flex items-start gap-3 mb-3">
+                            <span class="bg-gradient-to-br from-blue-600 to-purple-600 text-white font-bold rounded-lg px-3 py-1 text-sm sm:text-base flex-shrink-0">${qIndex + 1}</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">${question.q}</h3>
+                        </div>
+                    </div>
+                    <div class="options-container">${optionsHTML}</div>
+                    <div id="feedback-${qIndex}" class="mt-3 text-sm sm:text-base font-semibold hidden"></div>
+                `;
+                quizContainer.appendChild(questionDiv);
+            });
+
+            attachOptionListeners();
+            updateProgress();
+        }
+
+        function attachOptionListeners() {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', handleOptionClick);
+            });
+        }
+
+        function handleOptionClick(e) {
+            const btn = e.currentTarget;
+            const qIndex = parseInt(btn.dataset.q);
+            const oIndex = parseInt(btn.dataset.o);
+
+            if (userAnswers[qIndex] !== null) return;
+
+            userAnswers[qIndex] = oIndex;
+            answered[qIndex] = true;
+
+            // Disable all options for this question
+            const questionOptions = document.querySelectorAll(`[data-q="${qIndex}"]`);
+            questionOptions.forEach(opt => {
+                opt.disabled = true;
+            });
+
+            // Show immediate feedback
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+            const correctIndex = questions[qIndex].correct;
+
+            if (oIndex === correctIndex) {
+                btn.classList.add('correct');
+                feedback.innerHTML = '✓ إجابة صحيحة! أحسنت';
+                feedback.className = 'mt-3 text-sm sm:text-base font-semibold text-green-600';
+            } else {
+                btn.classList.add('wrong');
+                questionOptions[correctIndex].classList.add('correct');
+                feedback.innerHTML = `✗ إجابة خاطئة. الإجابة الصحيحة: ${arabicLetters[correctIndex]}) ${questions[qIndex].options[correctIndex]}`;
+                feedback.className = 'mt-3 text-sm sm:text-base font-semibold text-red-600';
+            }
+            feedback.classList.remove('hidden');
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = answered.filter(a => a).length;
+            const percentage = (answeredCount / questions.length) * 100;
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = `${answeredCount} / ${questions.length}`;
+        }
+
+        function calculateScore() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                alert(`الرجاء الإجابة على جميع الأسئلة. متبقي ${unanswered} سؤال`);
+                return;
+            }
+
+            let score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) score++;
+            });
+
+            const percentage = Math.round((score / questions.length) * 100);
+            const degree = (percentage / 100) * 360;
+
+            document.getElementById('score-percentage').textContent = percentage + '%';
+            document.getElementById('score-text').textContent = `${score} / ${questions.length}`;
+            document.getElementById('score-circle').style.setProperty('--degree', degree + 'deg');
+
+            let message = '';
+            if (percentage >= 90) message = '🎉 ممتاز! أداء رائع جداً';
+            else if (percentage >= 75) message = '👏 جيد جداً! استمر';
+            else if (percentage >= 60) message = '👍 جيد! يمكنك التحسن أكثر';
+            else message = '📚 تحتاج مراجعة أكثر. لا تيأس!';
+            
+            document.getElementById('score-message').textContent = message;
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            checkBtn.disabled = true;
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(questions.length).fill(null);
+            answered = new Array(questions.length).fill(false);
+            resultsSection.classList.add('hidden');
+            checkBtn.disabled = false;
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        checkBtn.addEventListener('click', calculateScore);
+        resetBtn.addEventListener('click', resetQuiz);
+
+        // Initialize
+        renderQuiz();
+    </script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

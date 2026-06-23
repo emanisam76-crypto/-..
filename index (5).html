@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كويز التلسكوبات والمطياف - 26 سؤال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * {
+    font-family: 'Cairo', sans-serif;
+    box-sizing: border-box;
+  }
+  
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+  }
+
+  .quiz-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .header-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    padding: 24px;
+    margin-bottom: 20px;
+    animation: slideDown 0.5s ease-out;
+  }
+
+  .question-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  .question-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: right;
+    padding: 14px 18px;
+    margin: 8px 0;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 16px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(.disabled) {
+    background: #f7fafc;
+    border-color: #667eea;
+    transform: translateX(-4px);
+  }
+
+  .option-btn.selected {
+    border-color: #667eea;
+    background: #eef2ff;
+  }
+
+  .option-btn.correct {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+  }
+
+  .option-btn.wrong {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+
+  .option-btn.disabled {
+    cursor: not-allowed;
+    opacity: 0.9;
+  }
+
+  .option-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #667eea;
+    color: white;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct .option-label {
+    background: #28a745;
+  }
+
+  .option-btn.wrong .option-label {
+    background: #dc3545;
+  }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    display: none;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  .feedback.show {
+    display: block;
+  }
+
+  .feedback.correct {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+
+  .feedback.wrong {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+
+  .progress-bar-container {
+    background: rgba(255, 255, 255, 0.3);
+    height: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .action-btn {
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 18px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  .btn-secondary {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+  }
+
+  .btn-secondary:hover {
+    background: #f7fafc;
+    transform: translateY(-2px);
+  }
+
+  .result-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    text-align: center;
+    display: none;
+    animation: zoomIn 0.5s ease-out;
+  }
+
+  .result-card.show {
+    display: block;
+  }
+
+  .score-circle {
+    width: 180px;
+    height: 180px;
+    margin: 20px auto;
+    border-radius: 50%;
+    background: conic-gradient(#667eea 0deg, #764ba2 0deg, #e2e8f0 0deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .score-inner {
+    width: 150px;
+    height: 150px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @media (max-width: 640px) {
+    body {
+      padding: 8px;
+    }
+    .header-card, .question-card, .result-card {
+      padding: 16px;
+      border-radius: 12px;
+    }
+    .option-btn {
+      font-size: 15px;
+      padding: 12px 14px;
+    }
+    .action-btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 1.5rem;
+    }
+    .score-circle {
+      width: 150px;
+      height: 150px;
+    }
+    .score-inner {
+      width: 120px;
+      height: 120px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="header-card">
+    <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-4">كويز التلسكوبات والمطياف</h1>
+    <p class="text-center text-gray-600 text-lg mb-4">26 سؤال في علم الفلك والبصريات</p>
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="text-gray-700 font-semibold">
+        <span>تمت الإجابة: </span>
+        <span id="answeredCount">0</span>
+        <span> من 26</span>
+      </div>
+      <div class="text-gray-700 font-semibold">
+        <span>الدرجة: </span>
+        <span id="currentScore">0</span>
+        <span>/26</span>
+      </div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="header-card mt-6">
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <button class="action-btn btn-primary" onclick="calculateResult()">تحقق من النتيجة</button>
+      <button class="action-btn btn-secondary" onclick="resetQuiz()">إعادة المحاولة</button>
+    </div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">نتيجتك النهائية</h2>
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-inner">
+        <div class="text-4xl font-bold text-gray-800" id="scorePercent">0%</div>
+        <div class="text-gray-600 font-semibold" id="scoreText">0/26</div>
+      </div>
+    </div>
+    <p class="text-xl text-gray-700 mb-6" id="resultMessage"></p>
+    <button class="action-btn btn-primary" onclick="resetQuiz()">ابدأ من جديد</button>
+  </div>
+
+  <footer class="text-center text-white mt-8 mb-4 text-lg font-semibold">
+    بالتوفيق في الاختبار 💯
+  </footer>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "الزيغ الكروي (Spherical aberration) هو:",
+    options: ["عيب في التلسكوب الكاسر فقط", "تشوه يحصل للصورة بسبب المرايا أو العدسات الكروية", "نوع من طيف الانبعاث", "وحدة قياس"],
+    correct: 1
+  },
+  {
+    q: "الزيغ الكروي يحصل للصورة بسبب:",
+    options: ["اختلاف ألوان الضوء", "أن الأشعة النافذة من أطراف العدسة بؤرتها أقرب من الأشعة النافذة من المركز", "صغر حجم التلسكوب", "كبر حجم التلسكوب"],
+    correct: 1
+  },
+  {
+    q: "واحد من عيوب التلسكوب الكاسر هو:",
+    options: ["الزيغ الكروي", "الزيغ اللوني (Chromatic aberration)", "الوزن الخفيف", "رخص السعر"],
+    correct: 1
+  },
+  {
+    q: "اخترع التلسكوب العاكس للتخلص من:",
+    options: ["الزيغ الكروي", "الزيغ اللوني", "صغر الفتحة", "الوزن الثقيل"],
+    correct: 1
+  },
+  {
+    q: "أول من استخدم التلسكوب العاكس كان العالم:",
+    options: ["جاليليو", "إسحاق نيوتن", "كيبلر", "هابل"],
+    correct: 1
+  },
+  {
+    q: "التلسكوبات Telescopes تعد:",
+    options: ["أداة ثانوية", "أداة رئيسة في استقبال الضوء المنبعث من الأجرام السماوية", "غير مهمة", "للزينة فقط"],
+    correct: 1
+  },
+  {
+    q: "وظيفة التلسكوب الأساسية ليست تكبير الصورة فقط بل:",
+    options: ["تغيير لون النجوم", "تجميع وتركيز الأشعة الصادرة من الأجرام البعيدة", "إصدار ضوء", "تبريد الأجرام"],
+    correct: 1
+  },
+  {
+    q: "العين البشرية محدودة الإمكانيات لأنها:",
+    options: ["تلتقط كل الأطوال الموجية", "لا تلتقط إلا نطاقا ضيقا من المجال الكهرومغناطيسي وهو المجال المرئي", "ترى الأشعة السينية", "ترى الأمواج الراديوية"],
+    correct: 1
+  },
+  {
+    q: "متوسط اتساع بؤبؤ العين في العتمة هو:",
+    options: ["2 ملم", "في حدود سبعة ملليمترات", "20 ملم", "50 ملم"],
+    correct: 1
+  },
+  {
+    q: "في الحقيقة إن العين البشرية:",
+    options: ["غير محدودة", "محدودة الإمكانيات", "ترى كل شيء", "أقوى من التلسكوب"],
+    correct: 1
+  },
+  {
+    q: "من أنواع التلسكوبات Types of Telescopes:",
+    options: ["التلسكوب الكاسر فقط", "التلسكوب العاكس فقط", "التلسكوبات الضوئية المرئية Optical Telescopes", "التلسكوب الراديوي فقط"],
+    correct: 2
+  },
+  {
+    q: "التلسكوب الكاسر Refractor telescope يستخدم:",
+    options: ["مرايا", "عدسات لتجميع الضوء", "هوائيات", "مستشعرات حرارية"],
+    correct: 1
+  },
+  {
+    q: "المطياف Spectroscope هو:",
+    options: ["نوع من التلسكوبات", "جهاز يستخدم في تحليل أشعة الطيف", "وحدة قياس", "عدسة مقعرة"],
+    correct: 1
+  },
+  {
+    q: "يستخدم جهاز المطياف Spectrograph في:",
+    options: ["تكبير الصورة", "الشكل 3-2 في تحليل أشعة", "قياس المسافة", "تصوير الكواكب"],
+    correct: 1
+  },
+  {
+    q: "الطيف المستمر (Continuous spectrum) هو طيف:",
+    options: ["خطوط مظلمة", "منبعث من جسم ساخن ويحتوي كل الأطوال الموجية", "ناتج من غاز بارد", "خطوط مضيئة فقط"],
+    correct: 1
+  },
+  {
+    q: "طيف الانبعاث (Emission spectrum) ناتج من:",
+    options: ["جسم صلب ساخن", "غاز ساخن ويعطي خطوط مضيئة", "غاز بارد", "جسم أسود"],
+    correct: 1
+  },
+  {
+    q: "الطيف الامتصاصي (Absorption lines) يظهر كـ:",
+    options: ["خطوط مضيئة", "خطوط مظلمة في طيف مستمر", "طيف كامل", "لا شيء"],
+    correct: 1
+  },
+  {
+    q: "كلمة ساخن في سياق الطيف تعني:",
+    options: ["بارد", "مصدر الإشعاع ساخن", "لا حرارة", "متجمد"],
+    correct: 1
+  },
+  {
+    q: "منبعث من جسم يعني أن الطيف:",
+    options: ["امتصاصي", "صادر من الجسم نفسه", "منعكس", "مفقود"],
+    correct: 1
+  },
+  {
+    q: "ناتج من غاز يخص طيف:",
+    options: ["المستمر", "الانبعاث", "الامتصاص", "لا شيء"],
+    correct: 1
+  },
+  {
+    q: "Light focus جمع الضوء هو:",
+    options: ["ثانوي", "أحد مهام التلسكوب الرئيسية", "غير مهم", "للزينة"],
+    correct: 1
+  },
+  {
+    q: "التلسكوبات عدة مهام منها:",
+    options: ["جمع الضوء فقط", "جمع الضوء وتكبير الصورة وتحليل الطيف", "الطبخ", "السباحة"],
+    correct: 1
+  },
+  {
+    q: "الأنجستروم Angstrom وحدة قياس:",
+    options: ["الكتلة", "الطول الموجي", "الزمن", "الحرارة"],
+    correct: 1
+  },
+  {
+    q: "1 أنجستروم يساوي:",
+    options: ["1 متر", "10^-10 متر", "1 سم", "1 كيلومتر"],
+    correct: 1
+  },
+  {
+    q: "المهمة المهمة للتلسكوب تتلخص في القدرة على:",
+    options: ["تغيير الألوان", "تجميع وتركيز الأشعة الصادرة من الأجرام البعيدة وتكوين صورة واضحة", "إصدار صوت", "تبريد النجوم"],
+    correct: 1
+  },
+  {
+    q: "التكبير هدف مطلوب للأجرام القريبة مثل الشمس والقمر، ولكنه:",
+    options: ["مفيد جدا للأجرام البعيدة", "لا يفيد أبدا في الأجرام البعيدة مثل النجوم والمجرات", "يغير اللون", "يزيد الحرارة"],
+    correct: 1
+  }
+];
+
+const labels = ['أ', 'ب', 'ج', 'د'];
+let userAnswers = new Array(questions.length).fill(null);
+let answeredCount = 0;
+
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  
+  questions.forEach((question, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.innerHTML = `
+      <div class="flex items-start gap-3 mb-4">
+        <div class="bg-gradient-to-br from-purple-500 to-indigo-600 text-white font-bold text-lg w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0">${idx + 1}</div>
+        <h3 class="text-lg font-semibold text-gray-800 flex-1">${question.q}</h3>
+      </div>
+      <div class="options-container" id="options-${idx}"></div>
+      <div class="feedback" id="feedback-${idx}"></div>
+    `;
+    container.appendChild(card);
+
+    const optionsContainer = document.getElementById(`options-${idx}`);
+    question.options.forEach((option, optIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="option-label">${labels[optIdx]}</span><span class="flex-1">${option}</span>`;
+      btn.onclick = () => selectAnswer(idx, optIdx);
+      btn.id = `q${idx}-opt${optIdx}`;
+      optionsContainer.appendChild(btn);
+    });
+  });
+}
+
+function selectAnswer(questionIdx, optionIdx) {
+  if (userAnswers[questionIdx] !== null) return;
+  
+  userAnswers[questionIdx] = optionIdx;
+  answeredCount++;
+  
+  const question = questions[questionIdx];
+  const feedback = document.getElementById(`feedback-${questionIdx}`);
+  const isCorrect = optionIdx === question.correct;
+  
+  for (let i = 0; i < 4; i++) {
+    const btn = document.getElementById(`q${questionIdx}-opt${i}`);
+    btn.classList.add('disabled');
+    if (i === question.correct) {
+      btn.classList.add('correct');
+    } else if (i === optionIdx && !isCorrect) {
+      btn.classList.add('wrong');
+    }
+  }
+  
+  feedback.classList.add('show');
+  if (isCorrect) {
+    feedback.classList.add('correct');
+    feedback.innerHTML = '✓ إجابة صحيحة! أحسنت';
+  } else {
+    feedback.classList.add('wrong');
+    feedback.innerHTML = `✗ إجابة خاطئة. الإجابة الصحيحة هي: ${labels[question.correct]}`;
+  }
+  
+  updateProgress();
+}
+
+function updateProgress() {
+  const correctCount = userAnswers.filter((ans, idx) => ans === questions[idx].correct).length;
+  document.getElementById('answeredCount').textContent = answeredCount;
+  document.getElementById('currentScore').textContent = correctCount;
+  document.getElementById('progressBar').style.width = `${(answeredCount / 26) * 100}%`;
+}
+
+function calculateResult() {
+  if (answeredCount < 26) {
+    alert('الرجاء الإجابة على جميع الأسئلة أولا');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  
+  const correctCount = userAnswers.filter((ans, idx) => ans === questions[idx].correct).length;
+  const percentage = Math.round((correctCount / 26) * 100);
+  
+  document.getElementById('scorePercent').textContent = `${percentage}%`;
+  document.getElementById('scoreText').textContent = `${correctCount}/26`;
+  
+  let message = '';
+  if (percentage >= 90) message = 'ممتاز! نتيجة رائعة 🏆';
+  else if (percentage >= 75) message = 'جيد جدا! أداء متميز ⭐';
+  else if (percentage >= 60) message = 'جيد! يمكنك التحسن أكثر 💪';
+  else message = 'يحتاج إلى مراجعة. حاول مرة أخرى 📚';
+  
+  document.getElementById('resultMessage').textContent = message;
+  document.getElementById('resultCard').classList.add('show');
+  
+  const scoreCircle = document.getElementById('scoreCircle');
+  const degrees = (percentage / 100) * 360;
+  scoreCircle.style.background = `conic-gradient(#667eea 0deg, #764ba2 ${degrees}deg, #e2e8f0 ${degrees}deg)`;
+  
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() {
+  userAnswers = new Array(questions.length).fill(null);
+  answeredCount = 0;
+  document.getElementById('resultCard').classList.remove('show');
+  updateProgress();
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuestions();
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

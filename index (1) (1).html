@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كويز تفاعلي: إقليم السباخ والدرع العربي - 25 سؤال</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .quiz-container {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .option-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .option-btn:active:before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .option-btn:hover:not(.disabled) {
+            transform: translateX(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .option-btn.correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            color: white !important;
+            border-color: #059669 !important;
+            animation: pulseCorrect 0.5s ease;
+        }
+        
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+            animation: shake 0.5s ease;
+        }
+        
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        @keyframes pulseCorrect {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .question-card {
+            animation: slideIn 0.4s ease;
+        }
+        
+        .progress-bar-fill {
+            transition: width 0.5s ease;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .result-badge {
+            animation: scaleIn 0.5s ease;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .checkmark {
+            animation: drawCheck 0.5s ease forwards;
+        }
+        
+        @keyframes drawCheck {
+            from {
+                stroke-dashoffset: 100;
+            }
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .quiz-container {
+                margin: 0.5rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="py-4 px-2 sm:py-8 sm:px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="quiz-container rounded-2xl shadow-2xl p-4 sm:p-8 mb-6">
+            <div class="text-center mb-6">
+                <div class="inline-block p-3 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mb-4">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-800 mb-2">
+                    كويز تفاعلي: إقليم السباخ والدرع العربي
+                </h1>
+                <p class="text-gray-600 text-sm sm:text-base">25 سؤال في الجيولوجيا والجغرافيا</p>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm sm:text-base font-semibold text-gray-700">التقدم</span>
+                    <span class="text-sm sm:text-base font-bold text-indigo-600" id="progressText">0 / 25</span>
+                </div>
+                <div class="w-full h-3 sm:h-4 bg-gray-200 rounded-full overflow-hidden shadow-inner">
+                    <div id="progressBar" class="progress-bar-fill h-full w-0 rounded-full"></div>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+                <div class="bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl p-3 sm:p-4 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-green-600" id="correctCount">0</div>
+                    <div class="text-xs sm:text-sm text-gray-600 mt-1">صحيحة</div>
+                </div>
+                <div class="bg-gradient-to-br from-red-50 to-rose-100 rounded-xl p-3 sm:p-4 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-red-600" id="wrongCount">0</div>
+                    <div class="text-xs sm:text-sm text-gray-600 mt-1">خاطئة</div>
+                </div>
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl p-3 sm:p-4 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-indigo-600" id="remainingCount">25</div>
+                    <div class="text-xs sm:text-sm text-gray-600 mt-1">متبقية</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Questions -->
+        <div id="quizContent" class="space-y-4 sm:space-y-6">
+            <!-- Questions will be inserted here by JavaScript -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="quiz-container rounded-2xl shadow-2xl p-4 sm:p-6 mt-6">
+            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <button id="checkResults" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 sm:py-4 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm sm:text-base">تحقق من النتيجة</span>
+                </button>
+                <button id="resetQuiz" class="flex-1 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-bold py-3 sm:py-4 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="text-sm sm:text-base">إعادة المحاولة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Modal -->
+        <div id="resultModal" class="hidden fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div class="quiz-container rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full result-badge">
+                <div class="text-center">
+                    <div id="resultIcon" class="mb-4"></div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-4" id="resultTitle"></h2>
+                    <div class="text-5xl sm:text-6xl font-extrabold mb-2" id="resultScore"></div>
+                    <div class="text-lg sm:text-xl text-gray-600 mb-6" id="resultPercentage"></div>
+                    <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                        <div class="grid grid-cols-2 gap-4 text-sm sm:text-base">
+                            <div>
+                                <div class="text-gray-500">الإجابات الصحيحة</div>
+                                <div class="font-bold text-green-600 text-xl" id="modalCorrect"></div>
+                            </div>
+                            <div>
+                                <div class="text-gray-500">الإجابات الخاطئة</div>
+                                <div class="font-bold text-red-600 text-xl" id="modalWrong"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="closeModal" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-white">
+            <p class="text-lg sm:text-xl font-semibold drop-shadow-lg">بالتوفيق في الاختبار 💯</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "طبقة الملالة تتبع تكوين:", options: ["البياض", "الدمام", "الجور", "خف"], correct: 0 },
+            { q: "من أكثر العناصر الكيميائية التي تهدد المياه الجوفية:", options: ["الحديد", "الكالسيوم", "الزرنيخ", "المغنيسيوم"], correct: 2 },
+            { q: "يُنسب تكوين أم رضمة إلى آبار بالقرب من:", options: ["الرياض", "حفر الباطن", "حائل", "الخفجي"], correct: 1 },
+            { q: "المنصهرة التي تدفقت من باطن الأرض إلى سطحها تُعرف بـ:", options: ["الصهارة", "الحرات", "اللاجا", "الرماد"], correct: 1 },
+            { q: "يعود عمر صخور تكوين خف إلى العصر:", options: ["البرمي", "الكربوني", "الكامبري", "الجوراسي"], correct: 3 },
+            { q: "السباخ Swampy Ground هي:", options: ["أرض جبلية", "أرض مستوية، عادة ما تقع بين الصحراء والبحر", "صحراء رملية", "غابة"], correct: 1 },
+            { q: "بعض السباخ مالح ويُستخرج منها:", options: ["النفط", "الأملاح لمختلف الأغراض", "الفحم", "الحديد"], correct: 1 },
+            { q: "السباخ نوعان رئيسيان هما:", options: ["جبلية وسهلية", "ساحلية قريبة من البحار، وداخلية حيث القيعان عديمة النفاذية", "صخرية ورملية", "باردة وحارة"], correct: 1 },
+            { q: "أكبر السباخ في المملكة هي سبخة:", options: ["مطي", "أم السميم", "القصيبة", "حوض سدير"], correct: 1 },
+            { q: "تقع سبخة أم السميم في:", options: ["شمال المملكة", "جنوب شرقي الربع الخالي، بين حدود المملكة وعمان", "منطقة الجوف", "منطقة تبوك"], correct: 1 },
+            { q: "تبلغ مساحة سبخة أم السميم حوالي:", options: ["1000 كم²", "2500 كم²", "3500 كم²", "5000 كم²"], correct: 2 },
+            { q: "يُعرف الرمل جيولوجياً بأنه حبيبات قطرها بين:", options: ["0.06 مليمتر إلى 2 مليمتر", "2 مليمتر إلى 5 مليمتر", "0.01 إلى 0.05 مليمتر", "10 إلى 20 مليمتر"], correct: 0 },
+            { q: "إقليم الكثبان الرملية يغطي نحو:", options: ["10% من مساحة المملكة", "20% من مساحة المملكة", "33% من مساحة المملكة", "50% من مساحة المملكة"], correct: 2 },
+            { q: "الدرع العربي يشكل نحو:", options: ["ثُلث مساحة شبه الجزيرة العربية", "نصف مساحة شبه الجزيرة العربية", "ثُلثي مساحة شبه الجزيرة العربية", "ربع مساحة شبه الجزيرة العربية"], correct: 2 },
+            { q: "يقع إقليم الدرع العربي أغلبه في المملكة في الجهة:", options: ["الشرقية", "الغربية", "الشمالية", "الجنوبية"], correct: 1 },
+            { q: "يقع إقليم الرصيف العربي أغلبه في الجهة:", options: ["الغربية", "الشرقية", "الشمالية", "الجنوبية"], correct: 1 },
+            { q: "أوضح منطقة للتماس بين صخور الدرع العربي وصخور الرصيف العربي تقع عند مدينة:", options: ["جدة", "الرياض", "الدمام", "تبوك"], correct: 1 },
+            { q: "يتكون معظم الدرع العربي من صخور:", options: ["الجرانيت، البازلت، الرايوليت، الأنديزيت", "الحجر الجيري فقط", "الصخور الرسوبية فقط", "الفحم الحجري"], correct: 0 },
+            { q: "الطبقات المحصورة من المياه الجوفية هي:", options: ["طبقات حرة السطح", "طبقات تقع بين طبقتين غير منفذتين من الأعلى والأسفل", "طبقات على سطح الأرض", "طبقات لا تحتوي على ماء"], correct: 1 },
+            { q: "الطبقات غير المحصورة من المياه الجوفية:", options: ["تقع بين طبقتين غير منفذتين", "طبقة حرة السطح ويكون مستوى الماء فيها هو مستوى الماء الجوفي", "لا تحتوي على ماء", "توجد في الصخور النارية فقط"], correct: 1 },
+            { q: "أصغر الأقاليم في الدرع العربي مساحة هو إقليم:", options: ["عسير", "الباحة", "نجران", "جازان"], correct: 0 },
+            { q: "يستفاد من مياه تكوين الساق في:", options: ["شمال المملكة", "جنوب المملكة", "شرق المملكة", "غرب المملكة"], correct: 1 },
+            { q: "السباخ الداخلية تتميز بأنها:", options: ["قريبة من البحر", "تقع حيث القيعان عديمة النفاذية كتلك التي في فوهات البراكين الواسعة وبين كثبان الرمال", "مالحة دائماً", "لا يوجد سباخ داخلية"], correct: 1 },
+            { q: "وجود السبخ قرب البحار يفسر بـ:", options: ["بعدها عن المياه الجوفية", "وجود المياه الجوفية القريبة من السطح، وترسبات ملحية وجسية جلبتها الرياح والمد المائي", "عدم وجود أمطار", "التربة الصخرية"], correct: 1 },
+            { q: "من أكثر العناصر الكيميائية التي تهدد المياه الجوفية أيضاً:", options: ["الحديد", "الكالسيوم", "الزرنيخ", "المغنيسيوم"], correct: 2 }
+        ];
+
+        let userAnswers = new Array(questions.length).fill(null);
+        let answeredCount = 0;
+
+        const letters = ['أ', 'ب', 'ج', 'د'];
+
+        function renderQuestions() {
+            const container = document.getElementById('quizContent');
+            container.innerHTML = '';
+            
+            questions.forEach((question, qIndex) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'quiz-container question-card rounded-2xl shadow-xl p-4 sm:p-6';
+                questionCard.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold text-sm sm:text-base rounded-lg px-3 py-1.5 flex-shrink-0">
+                            س${qIndex + 1}
+                        </div>
+                        <h3 class="text-base sm:text-lg md:text-xl font-bold text-gray-800 flex-1">${question.q}</h3>
+                    </div>
+                    <div class="space-y-2 sm:space-y-3" id="question-${qIndex}">
+                        ${question.options.map((option, oIndex) => `
+                            <button 
+                                class="option-btn w-full text-right bg-gray-50 hover:bg-gray-100 border-2 border-gray-200 rounded-xl p-3 sm:p-4 transition-all"
+                                data-question="${qIndex}"
+                                data-option="${oIndex}"
+                            >
+                                <div class="flex items-center gap-3">
+                                    <div class="bg-indigo-100 text-indigo-700 font-bold rounded-lg w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-sm sm:text-base flex-shrink-0">
+                                        ${letters[oIndex]}
+                                    </div>
+                                    <span class="text-sm sm:text-base text-gray-700 flex-1">${option}</span>
+                                </div>
+                            </button>
+                        `).join('')}
+                        <div id="feedback-${qIndex}" class="hidden mt-3 p-3 sm:p-4 rounded-xl text-sm sm:text-base font-semibold"></div>
+                    </div>
+                `;
+                container.appendChild(questionCard);
+            });
+
+            attachOptionListeners();
+        }
+
+        function attachOptionListeners() {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', handleAnswer);
+            });
+        }
+
+        function handleAnswer(e) {
+            const questionIndex = parseInt(e.currentTarget.dataset.question);
+            const optionIndex = parseInt(e.currentTarget.dataset.option);
+            
+            if (userAnswers[questionIndex] !== null) return;
+            
+            userAnswers[questionIndex] = optionIndex;
+            answeredCount++;
+            
+            const buttons = document.querySelectorAll(`#question-${questionIndex} .option-btn`);
+            const correctAnswer = questions[questionIndex].correct;
+            const feedback = document.getElementById(`feedback-${questionIndex}`);
+            
+            buttons.forEach((btn, idx) => {
+                btn.classList.add('disabled');
+                if (idx === correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (idx === optionIndex && idx !== correctAnswer) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            if (optionIndex === correctAnswer) {
+                feedback.className = 'mt-3 p-3 sm:p-4 rounded-xl text-sm sm:text-base font-semibold bg-green-50 text-green-700 border-2 border-green-200';
+                feedback.innerHTML = '✓ إجابة صحيحة! أحسنت';
+            } else {
+                feedback.className = 'mt-3 p-3 sm:p-4 rounded-xl text-sm sm:text-base font-semibold bg-red-50 text-red-700 border-2 border-red-200';
+                feedback.innerHTML = `✗ إجابة خاطئة. الإجابة الصحيحة هي: ${letters[correctAnswer]} - ${questions[questionIndex].options[correctAnswer]}`;
+            }
+            feedback.classList.remove('hidden');
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const correct = userAnswers.filter((ans, idx) => ans === questions[idx].correct).length;
+            const wrong = userAnswers.filter((ans, idx) => ans !== null && ans !== questions[idx].correct).length;
+            const remaining = questions.length - answeredCount;
+            
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('progressText').textContent = `${answeredCount} / ${questions.length}`;
+            document.getElementById('progressBar').style.width = `${(answeredCount / questions.length) * 100}%`;
+        }
+
+        function showResults() {
+            if (answeredCount === 0) {
+                alert('يرجى الإجابة على سؤال واحد على الأقل');
+                return;
+            }
+            
+            const correct = userAnswers.filter((ans, idx) => ans === questions[idx].correct).length;
+            const wrong = userAnswers.filter((ans, idx) => ans !== null && ans !== questions[idx].correct).length;
+            const percentage = Math.round((correct / questions.length) * 100);
+            
+            const modal = document.getElementById('resultModal');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultScore = document.getElementById('resultScore');
+            const resultPercentage = document.getElementById('resultPercentage');
+            
+            let icon, title, colorClass;
+            if (percentage >= 90) {
+                icon = '🎉';
+                title = 'ممتاز جداً!';
+                colorClass = 'text-green-600';
+            } else if (percentage >= 70) {
+                icon = '👏';
+                title = 'أحسنت!';
+                colorClass = 'text-blue-600';
+            } else if (percentage >= 50) {
+                icon = '👍';
+                title = 'جيد';
+                colorClass = 'text-yellow-600';
+            } else {
+                icon = '💪';
+                title = 'يمكنك التحسن';
+                colorClass = 'text-orange-600';
+            }
+            
+            resultIcon.innerHTML = `<div class="text-6xl sm:text-7xl">${icon}</div>`;
+            resultTitle.textContent = title;
+            resultScore.className = `text-5xl sm:text-6xl font-extrabold mb-2 ${colorClass}`;
+            resultScore.textContent = `${correct} / ${questions.length}`;
+            resultPercentage.textContent = `النسبة: ${percentage}%`;
+            
+            document.getElementById('modalCorrect').textContent = correct;
+            document.getElementById('modalWrong').textContent = wrong;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(questions.length).fill(null);
+            answeredCount = 0;
+            renderQuestions();
+            updateStats();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('checkResults').addEventListener('click', showResults);
+        document.getElementById('resetQuiz').addEventListener('click', resetQuiz);
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('resultModal').classList.add('hidden');
+        });
+
+        document.getElementById('resultModal').addEventListener('click', (e) => {
+            if (e.target.id === 'resultModal') {
+                document.getElementById('resultModal').classList.add('hidden');
+            }
+        });
+
+        // Initialize
+        renderQuestions();
+        updateStats();
+    </script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>

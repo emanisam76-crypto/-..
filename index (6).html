@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كويز الكواكب والشهب والنيازك - 26 سؤال</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Cairo',sans-serif;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);padding:20px;min-height:100vh}.container{max-width:850px;margin:0 auto;background:white;border-radius:20px;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,0.3)}h1{text-align:center;color:#f5576c;margin-bottom:10px;font-size:28px}.progress{background:#f0f0f0;border-radius:10px;height:10px;margin:20px 0;overflow:hidden}.progress-bar{background:linear-gradient(90deg,#f093fb,#f5576c);height:100%;width:0%;transition:width 0.3s}.question{background:#fff5f7;padding:20px;border-radius:15px;margin:20px 0;border:2px solid #ffe0e6}.question h3{color:#333;margin-bottom:15px;font-size:17px;line-height:1.6}.option{background:white;padding:12px 15px;margin:8px 0;border-radius:10px;border:2px solid #ddd;cursor:pointer;transition:all 0.3s;font-size:15px}.option:hover{border-color:#f5576c;transform:translateX(-5px)}.option.correct{background:#d4edda;border-color:#28a745;color:#155724}.option.wrong{background:#f8d7da;border-color:#dc3545;color:#721c24}.option.disabled{pointer-events:none;opacity:0.6}.buttons{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap}button{font-family:'Cairo',sans-serif;padding:15px 40px;font-size:18px;border:none;border-radius:10px;cursor:pointer;font-weight:600;transition:all 0.3s}.submit-btn{background:linear-gradient(135deg,#f093fb,#f5576c);color:white}.submit-btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(245,87,108,0.4)}.reset-btn{background:#6c757d;color:white}.result{text-align:center;padding:30px;background:linear-gradient(135deg,#f093fb,#f5576c);color:white;border-radius:15px;margin-top:20px;display:none}.result h2{font-size:48px;margin-bottom:10px}.footer{text-align:center;margin-top:20px;color:#f5576c;font-weight:600}.score-text{font-size:14px;color:#666;margin-top:10px}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪐 كويز الكواكب والشهب والنيازك - 26 سؤال ☄️</h1>
+        <div class="score-text">تمت الإجابة على: <span id="answered">0</span> / 26</div>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div id="quiz"></div>
+        <div class="buttons">
+            <button class="submit-btn" onclick="submitQuiz()">تحقق من النتيجة</button>
+            <button class="reset-btn" onclick="resetQuiz()">إعادة المحاولة</button>
+        </div>
+        <div class="result" id="result"></div>
+        <div class="footer">بالتوفيق في الاختبار 💯</div>
+    </div>
+    <script>
+        const questions=[
+        {q:"ما السبب الرئيس في قلة توابع الكواكب الداخلية؟",options:["صغر حجمها","قربها من الشمس وجاذبيتها القوية","بعدها عن الشمس","لا يوجد سبب"],correct:1},
+        {q:"أكبر أقمار المجموعة الشمسية هو:",options:["القمر","جانيميد","أوربا","تيتان"],correct:1},
+        {q:"جانيميد هو أحد أقمار كوكب:",options:["زحل","المشتري","المريخ","أورانوس"],correct:1},
+        {q:"تم تصنيف بلوتو بأنه:",options:["كوكب","كويكب","كوكب قزم","مذنب"],correct:2},
+        {q:"أي الكواكب الأشد حرارة؟",options:["الزهرة","المشتري","المريخ","الأرض"],correct:0},
+        {q:"اذكر الكواكب التي تتبعها حلقة من الغبار:",options:["المشتري وزحل وأورانوس ونبتون","الأرض والمريخ","عطارد والزهرة","بلوتو فقط"],correct:0},
+        {q:"الكواكب التي تتكون من لب من الغازات المتجمدة:",options:["الكواكب الصخرية","الكواكب الغازية العملاقة: المشتري، زحل، أورانوس، نبتون","الأرض فقط","المريخ فقط"],correct:1},
+        {q:"سبب ظهور بقعة حمراء ضخمة على كوكب المشتري:",options:["بركان","عاصفة ضخمة مستمرة منذ مئات السنين","بحيرة","جبل"],correct:1},
+        {q:"الفروقات بين الكواكب الداخلية والخارجية:",options:["لا يوجد فرق","الداخلية صخرية صغيرة قريبة من الشمس، الخارجية غازية عملاقة بعيدة","الداخلية غازية","الخارجية صخرية"],correct:1},
+        {q:"أي الكواكب الأسرع دوراناً حول محوره؟",options:["الزهرة","المشتري","الأرض","المريخ"],correct:1},
+        {q:"أي الكواكب فترة دورانه حول الشمس أطول؟",options:["الزهرة","عطارد","زحل","نبتون"],correct:3},
+        {q:"أسباب عدم اعتبار بلوتو من كواكب المجموعة:",options:["صغير جداً","لا يهيمن على مداره + مداره يقطع مدار نبتون","بعيد","بارد"],correct:1},
+        {q:"سادس كواكب المجموعة الشمسية وثاني أكبر الكواكب بعد المشتري:",options:["المشتري","زحل","أورانوس","نبتون"],correct:1},
+        {q:"زحل يتميز بـ:",options:["لونه الأحمر","حلقاته الواضحة التي تتكون من الجليد والصخور والغبار","لا يوجد له أقمار","سطحه حار جداً"],correct:1},
+        {q:"عدد أقمار زحل:",options:["10","50","146","200"],correct:2},
+        {q:"الغلاف الجوي لزحل يتكون من:",options:["أكسجين","هيدروجين وهيليوم","ثاني أكسيد الكربون","نيتروجين"],correct:1},
+        {q:"الزهرة تدور حول نفسها:",options:["مع عقارب الساعة","عكس بقية الكواكب","بسرعة كبيرة","لا تدور"],correct:1},
+        {q:"دوران الزهرة يسمى:",options:["Retrograde rotation الدوران التراجعي","Prograde rotation","Rotation","Revolution"],correct:0},
+        {q:"الزهرة هي:",options:["أبرد الكواكب","أسخن كواكب المجموعة الشمسية","أصغر الكواكب","أبعد الكواكب"],correct:1},
+        {q:"سبب حرارة الزهرة الشديدة:",options:["قربها من الشمس فقط","الغلاف الجوي السميك من ثاني أكسيد الكربون 97% الذي يسبب الاحتباس الحراري","لا يوجد غلاف جوي","البراكين"],correct:1},
+        {q:"درجة حرارة سطح الزهرة تصل إلى:",options:["100°C","480°C","1000°C","-50°C"],correct:1},
+        {q:"المريخ يميل محوره:",options:["0 درجة","25.19 درجة","90 درجة","45 درجة"],correct:1},
+        {q:"ميل محور المريخ يشبه:",options:["الزهرة","الأرض في تغير فصول السنة","المشتري","عطارد"],correct:1},
+        {q:"لذلك كان المريخ المرشح الأفضل لإيواء حياة:",options:["مائية","غير أرضية","نباتية","حيوانية"],correct:1},
+        {q:"ظاهرة الحركة التراجعية Retrograde motion هي:",options:["دوران الكوكب حول نفسه","حركة ظاهرية وهمية تحدث عندما يسبق الأرض الكوكب الخارجي فيبدو الأخير وكأنه يتراجع عن الأرض","حركة الشمس","دوران القمر"],correct:1},
+        {q:"عطارد Mercury هو:",options:["أكبر الكواكب","أصغر كواكب المجموعة الشمسية وأقربها إلى الشمس","أبعد كوكب","كوكب غازي"],correct:1}
+        ];
+        let userAnswers=new Array(questions.length).fill(null);function loadQuiz(){const e=document.getElementById("quiz");e.innerHTML=questions.map((e,t)=>`<div class="question" data-q="${t}"><h3>${t+1}. ${e.q}</h3>${e.options.map((e,a)=>`<div class="option" onclick="selectOption(${t},${a})" data-idx="${a}">${String.fromCharCode(1571+a)}) ${e}</div>`).join("")}</div>`).join("")}function selectOption(e,t){userAnswers[e]=t;const a=document.querySelector(`[data-q="${e}"]`);a.querySelectorAll(".option").forEach(e=>e.classList.remove("selected")),a.querySelector(`[data-idx="${t}"]`).classList.add("selected"),updateProgress()}function updateProgress(){const e=userAnswers.filter(e=>null!==e).length;document.getElementById("answered").textContent=e,document.getElementById("progressBar").style.width=e/questions.length*100+"%"}function submitQuiz(){let e=0;questions.forEach((t,a)=>{const n=document.querySelector(`[data-q="${a}"]`),s=n.querySelectorAll(".option");s.forEach(e=>e.classList.add("disabled")),userAnswers[a]===t.correct?(e++,s[t.correct].classList.add("correct")):(null!==userAnswers[a]&&s[userAnswers[a]].classList.add("wrong"),s[t.correct].classList.add("correct"))});const t=Math.round(e/questions.length*100);document.getElementById("result").style.display="block",document.getElementById("result").innerHTML=`<h2>${e} / ${questions.length}</h2><p style="font-size: 24px;">نسبتك: ${t}%</p><p style="margin-top: 10px;">${t>=90?"ممتاز! 🌟":t>=70?"جيد جداً! 👏":t>=50?"جيد، شد حيلك 💪":"تحتاج مراجعة أكثر 📚"}</p>`,window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}function resetQuiz(){userAnswers=new Array(questions.length).fill(null),document.getElementById("result").style.display="none",loadQuiz(),updateProgress(),window.scrollTo({top:0,behavior:"smooth"})}loadQuiz();
+    </script>
+</body>
+</html>

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANAD - خريطة الإنقاذ بالأقمار الصناعية</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  * {
+    font-family: 'Cairo', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  body {
+    background: #0A0A0A;
+    overflow: hidden;
+  }
+
+  .glass {
+    background: rgba(15, 15, 15, 0.65);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 106, 0, 0.2);
+  }
+
+  .neon-orange {
+    color: #FF6A00;
+    text-shadow: 0 0 10px rgba(255, 106, 0, 0.8), 0 0 20px rgba(255, 106, 0, 0.5);
+  }
+
+  .neon-cyan {
+    color: #00E5FF;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.8), 0 0 20px rgba(0, 229, 255, 0.5);
+  }
+
+  .glow-orange {
+    box-shadow: 0 0 20px rgba(255, 106, 0, 0.4), 0 0 40px rgba(255, 106, 0, 0.2);
+  }
+
+  .glow-cyan {
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.4), 0 0 40px rgba(0, 229, 255, 0.2);
+  }
+
+  .radar-sweep {
+    animation: radar 3s linear infinite;
+    transform-origin: center center;
+  }
+
+  @keyframes radar {
+    0% { transform: rotate(0deg); opacity: 1; }
+    100% { transform: rotate(360deg); opacity: 1; }
+  }
+
+  .pulse-marker {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { 
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% { 
+      transform: scale(1.3);
+      opacity: 0.5;
+    }
+  }
+
+  .float-banner {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .slide-in {
+    animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slideIn {
+    0% { 
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    100% { 
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  .page {
+    display: none;
+    opacity: 0;
+  }
+
+  .page.active {
+    display: block;
+    animation: fadeIn 0.4s ease-out forwards;
+  }
+
+  .nav-tab {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .nav-tab.active {
+    color: #FF6A00;
+  }
+
+  .nav-tab.active::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #FF6A00, transparent);
+    box-shadow: 0 0 15px #FF6A00;
+    border-radius: 2px;
+  }
+
+  .injury-card {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-style: preserve-3d;
+  }
+
+  .injury-card:hover {
+    transform: translateY(-8px) scale(1.02);
+  }
+
+  .injury-card.active {
+    background: rgba(255, 106, 0, 0.15);
+    border-color: #FF6A00;
+    box-shadow: 0 0 30px rgba(255, 106, 0, 0.3);
+  }
+
+  .compartment {
+    transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transform-origin: center;
+  }
+
+  .compartment.open {
+    transform: rotateY(0deg) scale(1.1);
+  }
+
+  .step-item {
+    opacity: 0;
+    animation: stepReveal 0.5s ease-out forwards;
+  }
+
+  @keyframes stepReveal {
+    0% { 
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% { 
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .leaflet-container {
+    background: #0A0A0A !important;
+  }
+
+  .neon-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background-image: 
+      linear-gradient(rgba(0, 229, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 400;
+    opacity: 0.3;
+  }
+
+  .particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #00E5FF;
+    border-radius: 50%;
+    animation: particleFloat 10s linear infinite;
+    box-shadow: 0 0 10px #00E5FF;
+  }
+
+  @keyframes particleFloat {
+    0% {
+      transform: translateY(100vh) translateX(0);
+      opacity: 0;
+    }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% {
+      transform: translateY(-100vh) translateX(100px);
+      opacity: 0;
+    }
+  }
+
+  .voice-wave {
+    animation: wave 1.5s ease-in-out infinite;
+  }
+
+  @keyframes wave {
+    0%, 100% { height: 10px; }
+    50% { height: 30px; }
+  }
+
+  .danger-pulse {
+    animation: dangerPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes dangerPulse {
+    0%, 100% { 
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.5), inset 0 0 10px rgba(255, 0, 0, 0.2);
+    }
+    50% { 
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.8), inset 0 0 20px rgba(255, 0, 0, 0.4);
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 106, 0, 0.5);
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body class="text-white">
+
+<!-- Loading Screen -->
+<div id="loadingScreen" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0A0A0A]">
+  <div class="particles" id="particles"></div>
+  <div class="text-center relative z-10">
+    <div class="relative w-40 h-40 mx-auto mb-8">
+      <svg class="w-full h-full" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="radarGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FF6A00;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#00E5FF;stop-opacity:0" />
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,106,0,0.2)" stroke-width="2"/>
+        <circle cx="100" cy="100" r="60" fill="none" stroke="rgba(0,229,255,0.2)" stroke-width="2"/>
+        <circle cx="100" cy="100" r="30" fill="none" stroke="rgba(255,106,0,0.2)" stroke-width="2"/>
+        <line x1="100" y1="100" x2="100" y2="10" stroke="url(#radarGradient)" stroke-width="3" class="radar-sweep"/>
+        <circle cx="100" cy="100" r="8" fill="#FF6A00" class="pulse-marker"/>
+      </svg>
+    </div>
+    <h1 class="text-4xl font-black mb-4 neon-orange">SANAD</h1>
+    <p class="text-xl neon-cyan mb-2">جاري تحميل خريطة الإنقاذ بالأقمار الصناعية...</p>
+    <div class="flex justify-center gap-2 mt-6">
+      <div class="w-2 h-2 bg-[#FF6A00] rounded-full animate-bounce" style="animation-delay: 0s"></div>
+      <div class="w-2 h-2 bg-[#FF6A00] rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+      <div class="w-2 h-2 bg-[#FF6A00] rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" class="h-screen flex flex-col opacity-0 transition-opacity duration-500">
+  
+  <!-- Header -->
+  <header class="glass border-b border-orange-500/20 px-4 py-3 z-50 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center glow-orange">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xl font-black neon-orange">SANAD</h1>
+        <p class="text-xs text-gray-400">منقذ الصحراء الذكي</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <div class="w-2 h-2 bg-green-500 rounded-full pulse-marker"></div>
+      <span class="text-gray-300">متصل</span>
+    </div>
+  </header>
+
+  <!-- Content Area -->
+  <main class="flex-1 relative overflow-hidden">
+    
+    <!-- PAGE 1: MAP - DEFAULT -->
+    <div id="page-map" class="page active absolute inset-0">
+      <div id="map" class="absolute inset-0"></div>
+      <div class="neon-grid"></div>
+      
+      <!-- Risk Banners -->
+      <div id="riskBanners" class="absolute top-4 left-4 right-4 z-[450] space-y-2">
+        <div class="glass rounded-2xl p-4 border-2 border-red-500/50 danger-pulse float-banner">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
+              <svg class="w-7 h-7 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 16h2v2h-2v-2zm0-6h2v4h-2v-4z"/>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-red-400 text-lg">منطقة خطر: عقارب</h3>
+              <p class="text-xs text-gray-300">تم رصد نشاط عالي للعقارب في هذا القطاع</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GPS Status -->
+      <div class="absolute bottom-24 left-4 right-4 z-[450]">
+        <div class="glass rounded-2xl p-3 border-cyan-500/30 glow-cyan">
+          <div class="flex items-center gap-3">
+            <div class="w-3 h-3 bg-cyan-400 rounded-full pulse-marker"></div>
+            <div class="flex-1">
+              <p class="text-sm font-semibold neon-cyan">GPS نشط</p>
+              <p id="gpsCoords" class="text-xs text-gray-400">جاري تحديد الموقع...</p>
+            </div>
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: EMERGENCY -->
+    <div id="page-emergency" class="page absolute inset-0 overflow-y-auto p-4 pb-24">
+      <div class="max-w-4xl mx-auto space-y-4">
+        <div class="glass rounded-3xl p-6 border border-orange-500/30 glow-orange">
+          <h2 class="text-3xl font-black neon-orange mb-2">الإسعافات الطارئة</h2>
+          <p class="text-gray-400">اختر نوع الإصابة للحصول على خطوات الإنقاذ الفورية</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <!-- كسور -->
+          <div class="injury-card glass rounded-2xl p-5 border border-gray-700 cursor-pointer" onclick="selectInjury('fracture')">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-500/20 to-orange-600/20 flex items-center justify-center">
+              <svg class="w-10 h-10 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v18m-9-9h18M5 5l14 14M19 5L5 19"/>
+                <animate attributeName="stroke-width" values="2;3;2" dur="1.5s" repeatCount="indefinite"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-center mb-1">كسور</h3>
+            <p class="text-xs text-gray-400 text-center">إصابات العظام</p>
+          </div>
+
+          <!-- لدغة -->
+          <div class="injury-card glass rounded-2xl p-5 border border-gray-700 cursor-pointer" onclick="selectInjury('bite')">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-red-500/20 to-red-600/20 flex items-center justify-center">
+              <svg class="w-10 h-10 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12l4 4 4-4m-4-4v8"/>
+                <circle cx="12" cy="12" r="10" stroke-dasharray="5 5">
+                  <animate attributeName="stroke-dashoffset" values="0;10" dur="1s" repeatCount="indefinite"/>
+                </circle>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-center mb-1">لدغة</h3>
+            <p class="text-xs text-gray-400 text-center">عقرب/ثعبان</p>
+          </div>
+
+          <!-- حروق -->
+          <div class="injury-card glass rounded-2xl p-5 border border-gray-700 cursor-pointer" onclick="selectInjury('burn')">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-yellow-500/20 to-orange-600/20 flex items-center justify-center">
+              <svg class="w-10 h-10 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3c1.5 3 1.5 5 0 8-1.5 3-1.5 5 0 8"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 6c1 2 1 3.5 0 5-1 1.5-1 3.5 0 5">
+                  <animateTransform attributeName="transform" type="scale" values="1;1.1;1" dur="1s" repeatCount="indefinite"/>
+                </path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-center mb-1">حروق</h3>
+            <p class="text-xs text-gray-400 text-center">حروق الشمس</p>
+          </div>
+
+          <!-- عواصف رملية -->
+          <div class="injury-card glass rounded-2xl p-5 border border-gray-700 cursor-pointer" onclick="selectInjury('sandstorm')">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-gray-500/20 to-gray-600/20 flex items-center justify-center">
+              <svg class="w-10 h-10 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15h18M5 11h14M7 7h10"/>
+                <circle cx="12" cy="12" r="3">
+                  <animate attributeName="r" values="3;5;3" dur="2s" repeatCount="indefinite"/>
+                </circle>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-center mb-1">عواصف</h3>
+            <p class="text-xs text-gray-400 text-center">رملية</p>
+          </div>
+        </div>
+
+        <!-- Steps Display -->
+        <div id="stepsContainer" class="glass rounded-3xl p-6 border border-cyan-500/30 glow-cyan hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="stepTitle" class="text-2xl font-bold neon-cyan"></h3>
+            <div class="flex items-center gap-2">
+              <div class="voice-wave w-1 bg-cyan-400 rounded-full"></div>
+              <div class="voice-wave w-1 bg-cyan-400 rounded-full" style="animation-delay: 0.2s"></div>
+              <div class="voice-wave w-1 bg-cyan-400 rounded-full" style="animation-delay: 0.4s"></div>
+              <svg class="w-6 h-6 text-cyan-400 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
+              </svg>
+            </div>
+          </div>
+          <div id="stepsList" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: SMART BAG -->
+    <div id="page-bag" class="page absolute inset-0 overflow-y-auto p-4 pb-24">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div class="glass rounded-3xl p-6 border border-orange-500/30 glow-orange">
+          <h2 class="text-3xl font-black neon-orange mb-2">الحقيبة الذكية</h2>
+          <p class="text-gray-400">4 حجرات بتقنية الفتح التلقائي حسب الإصابة</p>
+        </div>
+
+        <div class="glass rounded-3xl p-8 border border-cyan-500/30 glow-cyan">
+          <div id="bag3D" class="relative mx-auto w-full max-w-md h-96 perspective-1000">
+            <div class="grid grid-cols-2 gap-4 h-full">
+              <!-- Compartment 1 -->
+              <div id="comp1" class="compartment glass rounded-2xl p-6 border-2 border-orange-500/40 flex flex-col items-center justify-center transform rotateY-12 cursor-pointer" onclick="openCompartment(1)">
+                <div class="text-5xl mb-3">🩹</div>
+                <p class="font-bold">ضمادات</p>
+                <p class="text-xs text-gray-400 mt-1">حجرة 1</p>
+              </div>
+
+              <!-- Compartment 2 -->
+              <div id="comp2" class="compartment glass rounded-2xl p-6 border-2 border-cyan-500/40 flex flex-col items-center justify-center transform rotateY-12 cursor-pointer" onclick="openCompartment(2)">
+                <div class="text-5xl mb-3">💉</div>
+                <p class="font-bold">أدوية</p>
+                <p class="text-xs text-gray-400 mt-1">حجرة 2</p>
+              </div>
+
+              <!-- Compartment 3 -->
+              <div id="comp3" class="compartment glass rounded-2xl p-6 border-2 border-green-500/40 flex flex-col items-center justify-center transform rotateY-12 cursor-pointer" onclick="openCompartment(3)">
+                <div class="text-5xl mb-3">🧊</div>
+                <p class="font-bold">تبريد</p>
+                <p class="text-xs text-gray-400 mt-1">حجرة 3</p>
+              </div>
+
+              <!-- Compartment 4 -->
+              <div id="comp4" class="compartment glass rounded-2xl p-6 border-2 border-purple-500/40 flex flex-col items-center justify-center transform rotateY-12 cursor-pointer" onclick="openCompartment(4)">
+                <div class="text-5xl mb-3">🔦</div>
+                <p class="font-bold">أدوات</p>
+                <p class="text-xs text-gray-400 mt-1">حجرة 4</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="compartmentInfo" class="mt-6 text-center text-gray-400">
+            <p>اضغط على أي حجرة للفتح بتأثير ثلاثي الأبعاد</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="glass border-t border-orange-500/20 px-4 py-3 z-50">
+    <div class="flex items-center justify-around max-w-md mx-auto">
+      <button class="nav-tab active flex flex-col items-center gap-1 px-6 py-2" onclick="switchPage('map')">
+        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        <span class="text-xs font-bold">الخريطة</span>
+      </button>
+
+      <button class="nav-tab flex flex-col items-center gap-1 px-6 py-2" onclick="switchPage('emergency')">
+        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/>
+        </svg>
+        <span class="text-xs font-bold">إسعاف</span>
+      </button>
+
+      <button class="nav-tab flex flex-col items-center gap-1 px-6 py-2" onclick="switchPage('bag')">
+        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4V8h16v11z"/>
+        </svg>
+        <span class="text-xs font-bold">الحقيبة</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+  let map;
+  let userMarker;
+  let currentPage = 'map';
+  let currentInjury = null;
+
+  const injurySteps = {
+    fracture: {
+      title: 'إسعاف الكسور',
+      steps: [
+        'حافظ على هدوء المصاب ولا تحرك الكسر',
+        'ثبّت الطرف المصاب باستخدام جبيرة مؤقتة',
+        'ضع كمادة باردة لتقليل التورم',
+        'ارفع العضو المصاب إن أمكن',
+        'اتصل بالإسعاف فوراً 997'
+      ],
+      bag: 1
+    },
+    bite: {
+      title: 'إسعاف اللدغات',
+      steps: [
+        'ابعد المصاب عن مصدر الخطر بسرعة',
+        'ثبّت الطرف المصاب وأخفضه عن مستوى القلب',
+        'لا تمص السم ولا تضع ثلج مباشر',
+        'ضع ضمادة ضاغطة فوق مكان اللدغة',
+        'انقل للمستشفى فوراً بأسرع وسيلة'
+      ],
+      bag: 2
+    },
+    burn: {
+      title: 'إسعاف الحروق',
+      steps: [
+        'برّد مكان الحرق بماء فاتر لمدة 10 دقائق',
+        'انزع الخواتم والملابس الضيقة قبل التورم',
+        'غطِ الحرق بضمادة نظيفة غير لاصقة',
+        'لا تضع معجون أسنان أو ثلج مباشر',
+        'أعط المصاب سوائل إذا كان واعياً'
+      ],
+      bag: 1
+    },
+    sandstorm: {
+      title: 'العواصف الرملية',
+      steps: [
+        'ابحث عن مأوى أو انخفض خلف ساتر',
+        'غطِ الأنف والفم بقطعة قماش مبللة',
+        'احمِ العينين بنظارة أو تغطية كاملة',
+        'لا تقود السيارة إذا انعدمت الرؤية',
+        'حافظ على الهدوء وانتظر انتهاء العاصفة'
+      ],
+      bag: 4
+    }
+  };
+
+  // Initialize Particles
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.animationDelay = Math.random() * 10 + 's';
+      particle.style.animationDuration = (Math.random() * 5 + 10) + 's';
+      container.appendChild(particle);
+    }
+  }
+
+  // Initialize Map
+  function initMap() {
+    map = L.map('map', {
+      zoomControl: false,
+      attributionControl: false
+    }).setView([24.7136, 46.6753], 10);
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Esri'
+    }).addTo(map);
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    // Add Saudi desert coordinates
+    const desertLocations = [
+      { lat: 24.7136, lng: 46.6753, name: 'الرياض' },
+      { lat: 26.4207, lng: 50.0888, name: 'الدمام' },
+      { lat: 21.5433, lng: 39.1728, name: 'جدة' },
+      { lat: 24.5246, lng: 39.5692, name: 'المدينة' }
+    ];
+
+    desertLocations.forEach(loc => {
+      L.circle([loc.lat, loc.lng], {
+        color: '#FF6A00',
+        fillColor: '#FF6A00',
+        fillOpacity: 0.1,
+        radius: 20000,
+        weight: 2,
+        dashArray: '5, 10'
+      }).addTo(map);
+    });
+
+    requestGPS();
+  }
+
+  // Request GPS
+  function requestGPS() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          
+          document.getElementById('gpsCoords').textContent = 
+            `${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
+
+          const customIcon = L.divIcon({
+            className: 'custom-marker',
+            html: `
+              <div class="relative">
+                <div class="w-6 h-6 bg-orange-500 rounded-full pulse-marker glow-orange"></div>
+                <div class="absolute inset-0 w-6 h-6 bg-orange-500 rounded-full animate-ping"></div>
+              </div>
+            `,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          });
+
+          if (userMarker) map.removeLayer(userMarker);
+          userMarker = L.marker([lat, lng], { icon: customIcon }).addTo(map);
+          map.setView([lat, lng], 13);
+        },
+        (error) => {
+          document.getElementById('gpsCoords').textContent = 'الموقع غير متاح - استخدام الموقع الافتراضي';
+          const customIcon = L.divIcon({
+            className: 'custom-marker',
+            html: `
+              <div class="relative">
+                <div class="w-6 h-6 bg-orange-500 rounded-full pulse-marker glow-orange"></div>
+              </div>
+            `,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          });
+          userMarker = L.marker([24.7136, 46.6753], { icon: customIcon }).addTo(map);
+        }
+      );
+    }
+  }
+
+  // Switch Pages
+  function switchPage(page) {
+    if (currentPage === page) return;
+    
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    
+    document.getElementById(`page-${page}`).classList.add('active');
+    event.currentTarget.classList.add('active');
+    currentPage = page;
+
+    if (page === 'map' && map) {
+      setTimeout(() => map.invalidateSize(), 300);
+    }
+  }
+
+  // Select Injury
+  function selectInjury(type) {
+    currentInjury = type;
+    const data = injurySteps[type];
+    
+    document.querySelectorAll('.injury-card').forEach(c => c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    
+    document.getElementById('stepsContainer').classList.remove('hidden');
+    document.getElementById('stepTitle').textContent = data.title;
+    
+    const stepsList = document.getElementById('stepsList');
+    stepsList.innerHTML = '';
+    
+    data.steps.forEach((step, index) => {
+      setTimeout(() => {
+        const stepEl = document.createElement('div');
+        stepEl.className = 'step-item flex items-start gap-3 p-4 rounded-xl bg-black/30 border border-cyan-500/20';
+        stepEl.style.animationDelay = `${index * 0.1}s`;
+        stepEl.innerHTML = `
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center flex-shrink-0 glow-cyan">
+            <span class="font-bold text-sm">${index + 1}</span>
+          </div>
+          <p class="text-sm pt-1.5">${step}</p>
+        `;
+        stepsList.appendChild(stepEl);
+      }, index * 150);
+    });
+
+    // Auto open compartment in bag
+    setTimeout(() => {
+      if (currentPage !== 'bag') {
+        openCompartment(data.bag);
+      }
+    }, 500);
+  }
+
+  // Open Compartment
+  function openCompartment(num) {
+    document.querySelectorAll('.compartment').forEach(c => {
+      c.classList.remove('open');
+      c.style.borderColor = '';
+      c.style.boxShadow = '';
+    });
+    
+    const comp = document.getElementById(`comp${num}`);
+    comp.classList.add('open');
+    
+    const colors = {
+      1: '#FF6A00',
+      2: '#00E5FF',
+      3: '#10b981',
+      4: '#a855f7'
+    };
+    
+    comp.style.borderColor = colors[num];
+    comp.style.boxShadow = `0 0 40px ${colors[num]}66`;
+    
+    document.getElementById('compartmentInfo').innerHTML = `
+      <p class="text-lg font-bold" style="color: ${colors[num]}">الحجرة ${num} مفتوحة</p>
+      <p class="text-sm text-gray-400 mt-1">جاهزة للاستخدام الفوري</p>
+    `;
+  }
+
+  // Initialize
+  window.addEventListener('load', () => {
+    createParticles();
+    
+    setTimeout(() => {
+      document.getElementById('loadingScreen').style.opacity = '0';
+      document.getElementById('app').style.opacity = '1';
+      
+      setTimeout(() => {
+        document.getElementById('loadingScreen').style.display = 'none';
+        initMap();
+      }, 500);
+    }, 2500);
+  });
+</script>
+
+</body>
+</html>

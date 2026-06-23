@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كويز تفاعلي: نشأة النفط والجيولوجيا - 25 سؤال</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #0c4a6e 50%, #075985 75%, #0c4a6e 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .option-btn:not(.disabled):hover {
+            border-color: var(--primary);
+            background: #e0f2fe;
+            transform: scale(1.02);
+        }
+        
+        .option-btn.correct {
+            background: #d1fae5 !important;
+            border-color: var(--success) !important;
+            color: #065f46;
+        }
+        
+        .option-btn.wrong {
+            background: #fee2e2 !important;
+            border-color: var(--danger) !important;
+            color: #991b1b;
+        }
+        
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .question-card {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .7;
+            }
+        }
+        
+        @media (max-width: 420px) {
+            .header-title {
+                font-size: 1.5rem !important;
+            }
+            .question-text {
+                font-size: 1rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:py-10 sm:px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 mb-6 text-center shadow-2xl">
+            <div class="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 mb-4 shadow-lg">
+                <svg class="w-8 h-8 sm:w-10 sm:h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+            </div>
+            <h1 class="header-title text-2xl sm:text-4xl font-extrabold text-slate-800 mb-2">كويز تفاعلي: نشأة النفط والجيولوجيا</h1>
+            <p class="text-slate-600 text-sm sm:text-base">اختبر معلوماتك في 25 سؤال حول علوم الأرض والنفط</p>
+            
+            <!-- Progress Bar -->
+            <div class="mt-6">
+                <div class="flex justify-between items-center mb-2 text-sm font-semibold text-slate-700">
+                    <span>التقدم</span>
+                    <span id="progressText">0 / 25</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                    <div id="progressBar" class="progress-bar h-full bg-gradient-to-l from-sky-500 to-blue-600 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="space-y-4 mb-6"></div>
+
+        <!-- Control Buttons -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div id="resultBox" class="hidden mb-6 p-6 rounded-2xl text-center"></div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="checkBtn" class="w-full bg-gradient-to-l from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg transition-all hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        تحقق من النتيجة
+                    </span>
+                </button>
+                <button id="resetBtn" class="w-full bg-gradient-to-l from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white font-bold py-4 px-6 rounded-xl shadow-lg transition-all hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        إعادة المحاولة
+                    </span>
+                </button>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-slate-200 text-center text-slate-600 text-sm">
+                بالتوفيق في الاختبار 💯
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "صخور المصدر Source Rocks هي:",
+                options: ["صخور نارية", "صخور تختزن فيها المواد العضوية الناتجة من موت الكائنات الحية", "صخور المكمن", "صخور الغطاء"],
+                answer: 1
+            },
+            {
+                q: "المواد العضوية في صخور المصدر تتكون من بقايا الكائنات:",
+                options: ["النباتية فقط", "الحيوانية فقط", "النباتية والحيوانية المختلفة", "البكتيريا فقط"],
+                answer: 2
+            },
+            {
+                q: "هذه المواد العضوية تُحفظ في الرواسب:",
+                options: ["الرملية فقط", "الطينية والغرينية والجيرية أثناء الترسيب", "الصخور النارية", "الرخام"],
+                answer: 1
+            },
+            {
+                q: "تقع المصادر الرئيسية للنفط الخام في:",
+                options: ["أوروبا", "أمريكا الشمالية", "منطقة الشرق الأوسط", "أستراليا"],
+                answer: 2
+            },
+            {
+                q: "النفط الخام الذهب الأسود هو:",
+                options: ["صلب", "غاز", "سائل كثيف", "معدن"],
+                answer: 2
+            },
+            {
+                q: "النفط الخام قابل لـ:",
+                options: ["التجمد فقط", "الذوبان في الماء", "الاحتراق", "التبخر فقط"],
+                answer: 2
+            },
+            {
+                q: "النفط عبارة عن:",
+                options: ["أكاسيد", "كربونات", "هيدروكربون", "سليكات"],
+                answer: 2
+            },
+            {
+                q: "تتكون مادة النفط من بقايا:",
+                options: ["الديناصورات", "الأشجار الكبيرة", "العوالق Plankton", "الأسماك"],
+                answer: 2
+            },
+            {
+                q: "النظرية الأكثر قبولاً لدى العلماء المعاصرين لنشأة النفط:",
+                options: ["النظرية المعدنية", "النظرية البركانية", "النظرية العضوية Organic Theory", "النظرية الكيميائية"],
+                answer: 2
+            },
+            {
+                q: "التاريخ النسبي يحدد:",
+                options: ["العمر بالسنين", "ترتيب الأحداث من الأقدم للأحدث بدون أرقام", "نوع المعدن", "درجة الحرارة"],
+                answer: 1
+            },
+            {
+                q: "التاريخ المطلق يحدد:",
+                options: ["أي الطبقات أقدم فقط", "العمر الرقمي للصخور بدقة بالسنين", "لون الصخر", "مكان الصخر"],
+                answer: 1
+            },
+            {
+                q: "المبدأ الذي يستعمله الجيولوجي لتحديد أن الطبقة السفلى هي الأقدم:",
+                options: ["مبدأ القاطع والمقطوع", "مبدأ النسقية", "مبدأ تعاقب الطبقات", "مبدأ الاحتواء"],
+                answer: 2
+            },
+            {
+                q: "أي الخصائص الآتية لا تميز الأحافير المرشدة؟",
+                options: ["لها عمر محدد قصير", "لها امتداد جغرافي واسع", "من السهل تمييزها", "عاشت في فترات زمنية طويلة جداً"],
+                answer: 3
+            },
+            {
+                q: "ترتيب الوحدات الزمنية من الأكبر إلى الأصغر:",
+                options: ["العصر - الحقبة - الدهر - الحين", "الدهر - الحقبة - العصر - الحين", "الحين - العصر - الحقبة - الدهر", "الحقبة - الدهر - العصر - الحين"],
+                answer: 1
+            },
+            {
+                q: "التصنيم والتضمين يتم من خلال ما حفظ:",
+                options: ["الكائنات التي تحللت كلياً", "الكائنات التي لها هياكل صلبة", "النباتات فقط", "البكتيريا"],
+                answer: 1
+            },
+            {
+                q: "ما الحقبة التي انتهت بأعظم حادثة انقراض في تاريخ الأرض؟",
+                options: ["حقبة الحياة الحديثة", "حقبة الحياة المتوسطة", "حقبة الحياة القديمة", "حقبة ما قبل الكامبري"],
+                answer: 2
+            },
+            {
+                q: "ظهرت أحافير الأمونيتات خلال العصر:",
+                options: ["الكامبري", "الديفوني", "الجوراسي", "الرباعي"],
+                answer: 2
+            },
+            {
+                q: "رسوبيات البحيرات الحديثة تظهر أن:",
+                options: ["دورات الترسيب تحفظ كل التفاصيل", "لا تستطيع دورات الترسيب حفظ التفاصيل الدقيقة", "لا يوجد ترسيب", "الترسيب سريع جداً"],
+                answer: 1
+            },
+            {
+                q: "تحديد عمر الصخور والأجسام الأخرى بدقة يتم بـ:",
+                options: ["التاريخ النسبي", "التأريخ المطلق Absolute Age Dating", "المضاهاة بالأحافير", "مبدأ تعاقب الطبقات"],
+                answer: 1
+            },
+            {
+                q: "الانحلال الإشعاعي Radioactive decay هو:",
+                options: ["انصهار الصخور", "تحلل عنصر مشع تدريجياً إلى عنصر مختلف", "تبخر الماء", "تجمد النفط"],
+                answer: 1
+            },
+            {
+                q: "المضاهاة بالأحافير Fossil correlation يستعملها الجيولوجيون لـ:",
+                options: ["قياس عمر الصخر بالإشعاع", "مضاهاة التكوينات الصخرية بين أماكن متباعدة", "تحديد نوع المعدن", "حفر الآبار"],
+                answer: 1
+            },
+            {
+                q: "الطبقة الرقيقة رسوبية تستعمل لـ:",
+                options: ["استخراج النفط", "مضاهاة الطبقات في المناطق البعيدة", "البناء", "الزراعة"],
+                answer: 1
+            },
+            {
+                q: "الشكل 4-24 يوضح:",
+                options: ["مبدأ النسقية", "المضاهاة بالأحافير - أن الطبقات ترسبت في زمن واحد رغم اختلاف المكونات", "مبدأ القاطع والمقطوع", "الانحلال الإشعاعي"],
+                answer: 1
+            },
+            {
+                q: "النفط الخام يتكون أساساً من ذرات:",
+                options: ["أكسجين ونيتروجين", "حديد ونحاس", "كربون وهيدروجين", "كالسيوم ومغنيسيوم"],
+                answer: 2
+            },
+            {
+                q: "ماذا قرأت؟ أي النظريات أجمع عليها العلماء المعاصرون؟",
+                options: ["المعدنية", "البركانية", "العضوية", "لا يوجد إجماع"],
+                answer: 2
+            }
+        ];
+
+        let userAnswers = Array(questions.length).fill(null);
+        let answeredCount = 0;
+
+        const quizContainer = document.getElementById('quizContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const resultBox = document.getElementById('resultBox');
+        const checkBtn = document.getElementById('checkBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            questions.forEach((question, qIndex) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'glass-card question-card rounded-2xl p-5 sm:p-6 shadow-xl';
+                questionCard.style.animationDelay = `${qIndex * 0.03}s`;
+                
+                const questionHeader = document.createElement('div');
+                questionHeader.className = 'flex items-start gap-3 mb-4';
+                questionHeader.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center font-bold text-sm sm:text-base shadow-md">
+                        ${qIndex + 1}
+                    </div>
+                    <h3 class="question-text flex-1 text-base sm:text-lg font-bold text-slate-800 leading-relaxed">${question.q}</h3>
+                `;
+                
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'space-y-2.5';
+                
+                question.options.forEach((option, oIndex) => {
+                    const optionBtn = document.createElement('button');
+                    optionBtn.className = 'option-btn w-full text-right p-3 sm:p-4 rounded-xl bg-white font-medium text-sm sm:text-base text-slate-700';
+                    optionBtn.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="flex-shrink-0 w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs font-bold">
+                                ${['أ', 'ب', 'ج', 'د'][oIndex]}
+                            </div>
+                            <span class="flex-1">${option}</span>
+                        </div>
+                    `;
+                    
+                    optionBtn.addEventListener('click', () => selectAnswer(qIndex, oIndex, optionBtn, optionsContainer));
+                    optionsContainer.appendChild(optionBtn);
+                });
+                
+                questionCard.appendChild(questionHeader);
+                questionCard.appendChild(optionsContainer);
+                quizContainer.appendChild(questionCard);
+            });
+        }
+
+        function selectAnswer(qIndex, oIndex, clickedBtn, container) {
+            if (userAnswers[qIndex] !== null) return;
+            
+            userAnswers[qIndex] = oIndex;
+            answeredCount++;
+            updateProgress();
+            
+            const allBtns = container.querySelectorAll('.option-btn');
+            const correctAnswer = questions[qIndex].answer;
+            
+            allBtns.forEach((btn, index) => {
+                btn.classList.add('disabled');
+                btn.disabled = true;
+                
+                if (index === correctAnswer) {
+                    btn.classList.add('correct');
+                    btn.querySelector('div > div').innerHTML = '✓';
+                    btn.querySelector('div > div').className = 'flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold';
+                } else if (index === oIndex && oIndex !== correctAnswer) {
+                    btn.classList.add('wrong');
+                    btn.querySelector('div > div').innerHTML = '✗';
+                    btn.querySelector('div > div').className = 'flex-shrink-0 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold';
+                }
+            });
+            
+            if (answeredCount === questions.length) {
+                setTimeout(() => showResult(), 500);
+            }
+        }
+
+        function updateProgress() {
+            const percentage = (answeredCount / questions.length) * 100;
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = `${answeredCount} / ${questions.length}`;
+        }
+
+        function showResult() {
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].answer) correctCount++;
+            });
+            
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            let message, icon, bgClass;
+            
+            if (percentage >= 90) {
+                message = "ممتاز! أداء رائع 🎉";
+                icon = "🏆";
+                bgClass = "from-emerald-500 to-teal-600";
+            } else if (percentage >= 70) {
+                message = "جيد جداً! استمر 👍";
+                icon = "⭐";
+                bgClass = "from-sky-500 to-blue-600";
+            } else if (percentage >= 50) {
+                message = "جيد، يمكنك التحسن أكثر 💪";
+                icon = "📚";
+                bgClass = "from-amber-500 to-orange-600";
+            } else {
+                message = "حاول مرة أخرى، المراجعة مهمة 📖";
+                icon = "💡";
+                bgClass = "from-red-500 to-rose-600";
+            }
+            
+            resultBox.className = `mb-6 p-6 rounded-2xl text-center bg-gradient-to-l ${bgClass} text-white shadow-xl`;
+            resultBox.innerHTML = `
+                <div class="text-5xl mb-3">${icon}</div>
+                <div class="text-3xl font-extrabold mb-2">${correctCount} / ${questions.length}</div>
+                <div class="text-xl font-bold mb-1">${percentage}%</div>
+                <div class="text-base opacity-95">${message}</div>
+            `;
+            resultBox.classList.remove('hidden');
+            
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            userAnswers = Array(questions.length).fill(null);
+            answeredCount = 0;
+            resultBox.classList.add('hidden');
+            updateProgress();
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        checkBtn.addEventListener('click', () => {
+            if (answeredCount === 0) {
+                alert('الرجاء الإجابة على سؤال واحد على الأقل');
+                return;
+            }
+            showResult();
+        });
+
+        resetBtn.addEventListener('click', resetQuiz);
+
+        // Initialize
+        renderQuiz();
+    </script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
